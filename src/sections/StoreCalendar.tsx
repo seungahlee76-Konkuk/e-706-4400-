@@ -46,17 +46,16 @@ const OPEN: Row[] = [
 
 // 맨 위 "집중 모집" 카드 3장
 // logo: 사진 오른쪽 위에 붙는 브랜드 로고 / notice: 카드 맨 아래 작은 안내 한 줄
-type Focus = { id: string; img: string; pos?: string; thumb?: string; thumbPos?: string; title: string; lines: string[]; meta: string; logo?: string; notice?: string };
+type Focus = { id: string; img: string; pos?: string; thumbPos?: string; title: string; lines: string[]; meta: string; logo?: string; notice?: string };
 const FOCUS: Focus[] = [
   {
-    id: '122', img: '/photos/rooms/122-exit3.jpg', pos: '75% 60%',
-    thumb: '/photos/rooms/122-ext1.jpg', thumbPos: '50% 55%',
+    id: '122', img: '/photos/rooms/122-focus.jpg', pos: '70% 50%', thumbPos: '100% 50%',
     title: '덕산병원 정문 앞 코너, 약국 임차인 모집',
     lines: ['병원 정문에서 나오면 바로 보이는 코너 자리입니다.', '임대차 계약 체결 시 즉시 인도되어, 희망하시는 일정에 맞춰 입점하실 수 있습니다.'],
     meta: '전용 44.25평 · 1층 코너 · 임대·분양 모두 가능',
   },
   {
-    id: '127', img: '/photos/rooms/127-1.jpg', pos: '50% 60%',
+    id: '127', img: '/photos/rooms/127-focus.jpg', pos: '72% 50%', thumbPos: '100% 50%',
     title: '정문 동선, 파리바게뜨 임차인 모집',
     lines: ['덕산병원 외래 하루 800명과 오피스텔 430세대가 지나는 정문 동선 자리입니다.', '프랜차이즈 베이커리 표준 매장 규모에 맞는 면적입니다.'],
     meta: '전용 25.47평 · 1층 외부 노출 · 주차장 인접',
@@ -64,7 +63,7 @@ const FOCUS: Focus[] = [
     notice: '※ 출점은 파리바게뜨 본사의 입지 심사와 점주·본사 간 가맹계약이 필요합니다.',
   },
   {
-    id: '118', img: '/photos/rooms/118-1-1.jpg', pos: '50% 60%',
+    id: '118', img: '/photos/rooms/118-focus.jpg', pos: '65% 50%', thumbPos: '62% 50%',
     title: '약국 라인 옆, 병원 통행로 음식점 임차인 모집',
     lines: ['병원 통행로 정면이라 외래 환자·보호자·직원이 매일 지나가는 첫 자리입니다.', '전용 36평으로 홀 좌석을 넉넉히 둘 수 있어 갈비탕·냉면, 브런치 레스토랑에 맞습니다.'],
     meta: '전용 36.35평 · 1층 · 병원 통행로 인접',
@@ -103,7 +102,7 @@ function FocusCards() {
               <button type="button" aria-expanded={on} onClick={() => setOpen(on ? null : f.id)}
                 className="flex w-full cursor-pointer items-center gap-3 border-0 bg-transparent p-3 text-left sm:hidden">
                 <span className="relative block h-[84px] w-[84px] flex-none overflow-hidden rounded-[8px]">
-                  <img src={f.thumb ?? f.img} alt={`${f.id}호 외관`} loading="lazy" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: f.thumbPos ?? f.pos, filter: 'saturate(.9) sepia(.07)' }} />
+                  <img src={f.img} alt={`${f.id}호 외관`} loading="lazy" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: f.thumbPos ?? f.pos, filter: 'saturate(.9) sepia(.07)' }} />
                   {logoBadge(f, false)}
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col gap-1">
@@ -116,6 +115,8 @@ function FocusCards() {
 
               {/* 내용: 휴대폰은 펼쳤을 때만, 태블릿·PC는 항상 */}
               <div className={`${on ? 'flex' : 'hidden'} flex-1 flex-col gap-2 px-4 pb-4 sm:flex sm:px-6 sm:py-5`}>
+                {/* 휴대폰: 펼쳤을 때 큰 사진 */}
+                <img src={f.img} alt={`${f.id}호 외관`} loading="lazy" className="mb-1 block aspect-[16/10] w-full rounded-[8px] object-cover sm:hidden" style={{ filter: 'saturate(.9) sepia(.07)' }} />
                 <h3 className="m-0 hidden text-[19px] leading-[1.4] font-extrabold tracking-[-0.5px] text-[#0F1C3A] [word-break:keep-all] sm:block">{f.title}</h3>
                 {f.lines.map((l) => <p key={l} className="m-0 text-[14px] leading-[1.7] text-[#3F3F46] [word-break:keep-all]">{l}</p>)}
                 <p className="m-0 mt-1 text-[13px] font-bold text-[#52525B]">{f.meta}</p>
