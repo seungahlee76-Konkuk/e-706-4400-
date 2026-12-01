@@ -28,35 +28,45 @@ type Row = { unit: string; tag: TagKey; title: string; sub: string };
 const NEWS: Row[] = [
   { unit: '129호', tag: 'work', title: '닭한상 (삼계탕·닭볶음탕·닭개장)', sub: '인테리어 중' },
   { unit: '129호', tag: 'soon', title: '닭한상 오픈', sub: '12월 말 예정' },
-  { unit: '127호', tag: 'nego', title: '베이커리 프랜차이즈', sub: '매장을 운영하실 가맹 임차인 모집 중' },
+  { unit: '127호', tag: 'nego', title: '베이커리 프랜차이즈(파리바게뜨)', sub: '매장을 운영하실 가맹 임차인 모집 중' },
 ];
 
 // 오른쪽 카드: 모집 중인 자리
 const OPEN: Row[] = [
-  { unit: '118호', tag: 'open',   title: '갈비탕·냉면 · 브런치', sub: '30평대 · 병원 통행로 인접' },
+  { unit: '122호', tag: 'focus',  title: '약국 임차인 모집',              sub: '40평대 · 정문 앞 코너 · 입점 시기 협의' },
+  { unit: '127호', tag: 'focus',  title: '파리바게뜨 임차인 모집',        sub: '25평 · 정문 동선 · 주차장 인접' },
+  { unit: '118호', tag: 'focus',  title: '갈비탕·냉면 · 브런치',          sub: '30평대 · 병원 통행로 인접' },
+  { unit: '117호', tag: 'open',   title: '1:1 프라이빗 필라테스',         sub: '15평 · 병원 통행로 변' },
   { unit: '126호', tag: 'open',   title: '음식점 · 사무실',              sub: '20평대 · 주차장 인접' },
-  { unit: '127호', tag: 'focus',  title: '프랜차이즈 베이커리 임차인 모집', sub: '25평 · 정문 동선 · 주차장 인접' },
-  { unit: '117호', tag: 'focus',  title: '1:1 프라이빗 필라테스 임차인 모집', sub: '15평 · 병원 통행로 변' },
   { unit: '129호', tag: 'income', title: '분양 모집 중 · 임차인 확정 호실', sub: '10평대 · 닭한상 입점' },
   { unit: '136호', tag: 'open',   title: '호프집',                        sub: '10평대 · 137호와 합쳐 운영 가능' },
   { unit: '137호', tag: 'open',   title: '호프집 · 애견미용',             sub: '10평대 · CU 옆' },
   { unit: '139호', tag: 'open',   title: '호프 · 이자카야',               sub: '10평대 · 103동 코너 저녁 상권' },
 ];
 
-// 맨 위 "집중 모집" 카드 2장
-type Focus = { id: string; img: string; pos?: string; title: string; lines: string[]; meta: string };
+// 맨 위 "집중 모집" 카드 3장
+// logo: 사진 오른쪽 위에 붙는 브랜드 로고 / notice: 카드 맨 아래 작은 안내 한 줄
+type Focus = { id: string; img: string; pos?: string; title: string; lines: string[]; meta: string; logo?: string; notice?: string };
 const FOCUS: Focus[] = [
   {
-    id: '127', img: '/photos/rooms/127-1.jpg', pos: '50% 60%',
-    title: '정문 동선, 프랜차이즈 베이커리 임차인 모집',
-    lines: ['덕산병원 외래 하루 800명과 오피스텔 430세대가 지나는 정문 동선 자리입니다.', '프랜차이즈 베이커리 표준 매장 규모에 맞는 면적입니다.'],
-    meta: '전용 25.47평 · 1층 외부 노출 · 주차장 인접',
+    id: '122', img: '/photos/rooms/122-ext1.jpg', pos: '50% 55%',
+    title: '덕산병원 정문 앞 코너, 약국 임차인 모집',
+    lines: ['병원 정문에서 나오면 바로 보이는 코너 자리입니다.', '현재 분양홍보관으로 쓰고 있어 입점 시기는 협의합니다.'],
+    meta: '전용 44.25평 · 1층 코너 · 임대·분양 모두 가능',
   },
   {
-    id: '117', img: '/photos/rooms/117-1.jpg', pos: '55% 60%',
-    title: '덕산병원 바로 옆, 1:1 프라이빗 필라테스 임차인 모집',
-    lines: ['병원 통행로 동선 위에 있어, 외래 환자·보호자와 병원 직원이 매일 지나가는 자리입니다.', '1:1·2:1 레슨 위주의 프라이빗 스튜디오로 운영하기 좋은 15평 규모이고, 오피스텔 430세대 입주민이 바로 위에 삽니다.'],
-    meta: '전용 15.99평 · 1층 · 병원 통행로 변',
+    id: '127', img: '/photos/rooms/127-1.jpg', pos: '50% 60%',
+    title: '정문 동선, 파리바게뜨 임차인 모집',
+    lines: ['덕산병원 외래 하루 800명과 오피스텔 430세대가 지나는 정문 동선 자리입니다.', '프랜차이즈 베이커리 표준 매장 규모에 맞는 면적입니다.'],
+    meta: '전용 25.47평 · 1층 외부 노출 · 주차장 인접',
+    logo: '/photos/brand/paris-baguette.jpg',
+    notice: '※ 출점은 파리바게뜨 본사의 입지 심사와 점주·본사 간 가맹계약이 필요합니다.',
+  },
+  {
+    id: '118', img: '/photos/rooms/118-1-1.jpg', pos: '50% 60%',
+    title: '약국 라인 옆, 병원 통행로 음식점 임차인 모집',
+    lines: ['병원 통행로 정면이라 외래 환자·보호자·직원이 매일 지나가는 첫 자리입니다.', '전용 36평으로 홀 좌석을 넉넉히 둘 수 있어 갈비탕·냉면, 브런치 레스토랑에 맞습니다.'],
+    meta: '전용 36.35평 · 1층 · 병원 통행로 인접',
   },
 ];
 const FOCUS_NOTE = '(2026년 11월 기준)';
@@ -68,17 +78,24 @@ function openRoom(id: string) {
 
 function FocusCards() {
   const [open, setOpen] = useState<string | null>(null); // 휴대폰: 펼친 카드
+  const logoBadge = (f: Focus, big: boolean) => f.logo ? (
+    <img src={f.logo} alt="파리바게뜨" loading="lazy"
+      className={`absolute rounded-full object-cover ${big ? 'top-3 right-3 h-[52px] w-[52px]' : 'top-1 right-1 h-[30px] w-[30px]'}`}
+      style={{ boxShadow: '0 0 0 2px #fff, 0 6px 14px -6px rgba(15,28,58,.5)' }} />
+  ) : null;
   return (
     <div className="flex flex-col gap-3">
-      <div className="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-2">
+      {/* 휴대폰: 1줄씩 / 태블릿: 사진 왼쪽 · 글 오른쪽 / PC: 3장 한 줄 (사진 위 · 글 아래) */}
+      <div className="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-3">
         {FOCUS.map((f) => {
           const on = open === f.id;
           return (
-            <article key={f.id} className="overflow-hidden rounded-[12px] border border-[#ECEBE8] bg-white sm:grid sm:grid-cols-[200px_minmax(0,1fr)]" style={{ boxShadow: '0 14px 34px -22px rgba(15,28,58,.35)' }}>
-              {/* PC: 큰 사진 */}
-              <div className="relative hidden sm:block">
+            <article key={f.id} className="flex flex-col overflow-hidden rounded-[12px] border border-[#ECEBE8] bg-white sm:grid sm:grid-cols-[200px_minmax(0,1fr)] lg:flex lg:flex-col" style={{ boxShadow: '0 14px 34px -22px rgba(15,28,58,.35)' }}>
+              {/* 태블릿·PC: 큰 사진 */}
+              <div className="relative hidden sm:block lg:aspect-[16/10] lg:flex-none">
                 <img src={f.img} alt={`${f.id}호 외관`} loading="lazy" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: f.pos, filter: 'saturate(.9) sepia(.07)' }} />
                 <span className="absolute top-3 left-3 rounded-[6px] bg-[#FF671D] px-[10px] py-1 text-[12px] font-extrabold text-white">집중 모집 · {f.id}호</span>
+                {logoBadge(f, true)}
               </div>
 
               {/* 휴대폰: 작은 사진 + 제목 줄 (누르면 펼침) */}
@@ -86,6 +103,7 @@ function FocusCards() {
                 className="flex w-full cursor-pointer items-center gap-3 border-0 bg-transparent p-3 text-left sm:hidden">
                 <span className="relative block h-[84px] w-[84px] flex-none overflow-hidden rounded-[8px]">
                   <img src={f.img} alt={`${f.id}호 외관`} loading="lazy" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: f.pos, filter: 'saturate(.9) sepia(.07)' }} />
+                  {logoBadge(f, false)}
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col gap-1">
                   <span className="text-[12px] font-extrabold text-[#D24A0E]">집중 모집 · {f.id}호</span>
@@ -95,16 +113,17 @@ function FocusCards() {
                   style={{ background: on ? '#FF671D' : '#F4F4F5', color: on ? '#fff' : '#71717A', transform: on ? 'rotate(90deg)' : 'none' }}>›</span>
               </button>
 
-              {/* 내용: 휴대폰은 펼쳤을 때만, PC는 항상 */}
-              <div className={`${on ? 'flex' : 'hidden'} flex-col gap-2 px-4 pb-4 sm:flex sm:px-6 sm:py-5`}>
+              {/* 내용: 휴대폰은 펼쳤을 때만, 태블릿·PC는 항상 */}
+              <div className={`${on ? 'flex' : 'hidden'} flex-1 flex-col gap-2 px-4 pb-4 sm:flex sm:px-6 sm:py-5`}>
                 <h3 className="m-0 hidden text-[19px] leading-[1.4] font-extrabold tracking-[-0.5px] text-[#0F1C3A] [word-break:keep-all] sm:block">{f.title}</h3>
                 {f.lines.map((l) => <p key={l} className="m-0 text-[14px] leading-[1.7] text-[#3F3F46] [word-break:keep-all]">{l}</p>)}
                 <p className="m-0 mt-1 text-[13px] font-bold text-[#52525B]">{f.meta}</p>
                 <p className="m-0 text-[13px] font-bold text-[#D24A0E]">임대조건 협의 가능</p>
-                <div className="mt-2 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+                <div className="mt-2 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap lg:mt-auto lg:pt-2">
                   <button type="button" onClick={() => openRoom(f.id)} className="cursor-pointer rounded-[8px] border-0 bg-[#0F1C3A] px-4 py-[11px] text-[14px] font-bold text-white">호실 자세히 보기</button>
                   <a href="tel:031-293-1073" className="rounded-[8px] border border-[#D6D3D1] px-4 py-[10px] text-center text-[14px] font-bold text-[#0F1C3A] no-underline">031)293-1073</a>
                 </div>
+                {f.notice && <p className="m-0 mt-1 text-[12px] leading-[1.5] text-[#71717A] [word-break:keep-all]">{f.notice}</p>}
               </div>
             </article>
           );

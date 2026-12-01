@@ -30,7 +30,7 @@ const ROOMS: Room[] = [
     why: ['병원 정문에서 가장 가까운 호실 가운데 하나예요.', '약국 중 유일하게 임차로 들어올 수 있는 자리예요.', '지금은 분양홍보관으로 쓰고 있어, 입점 시기는 협의로 정해요.'] },
   { id: '126', size: '20', uses: ['food', 'office'], useTitle: '음식점 · 사무실', useText: '음식점, 사무실', area: '전용 23.44평 · 계약 48.45평', rent: '보증금 5,000만 · 월 320만 (부가세 별도) · 조정 협의 가능', sale: '분양가 8억 3,780만 원', tenant: '임차인 모집 중', point: '외부 노출 · 주차장 인접 · 후면 확장형',
     why: ['밖에서 바로 보이고 주차장 입구와 가까워 차로 오는 손님도 들르기 쉬워요.', '뒤쪽으로 공간이 넓어지는 구조라 주방이나 창고, 상담실을 두기 좋아요.', '옆 127호에 베이커리 입점을 협의 중이라 오가는 손님이 함께 늘어날 자리예요.'] },
-  { id: '127', size: '20', uses: ['food'], saleOK: false, saleTag: 'reserved', useTitle: '베이커리 (가맹 운영 임차인 모집)', useText: '베이커리 프랜차이즈 · 매장을 운영하실 가맹 임차인 모집', area: '전용 25.47평 · 계약 52.65평 · 전면 7m', rent: '보증금 5,000만 · 월 350만 (부가세 별도) · 조정 협의 가능', sale: '분양 협의 고객 있음', tenant: '베이커리 가맹 운영 임차인 모집 중 (프랜차이즈 본사와 입점 협의 중)', point: '외부 노출 · 주차장 인접 · 전면 7m',
+  { id: '127', size: '20', uses: ['food'], saleOK: false, saleTag: 'reserved', useTitle: '파리바게뜨 (가맹 운영 임차인 모집)', useText: '파리바게뜨 · 매장을 운영하실 가맹 임차인 모집 (출점은 본사 입지 심사와 점주·본사 간 가맹계약이 필요합니다)', area: '전용 25.47평 · 계약 52.65평 · 전면 7m', rent: '보증금 5,000만 · 월 350만 (부가세 별도) · 조정 협의 가능', sale: '분양 협의 고객 있음', tenant: '베이커리 가맹 운영 임차인 모집 중 (프랜차이즈 본사와 입점 협의 중)', point: '외부 노출 · 주차장 인접 · 전면 7m',
     why: ['전면 7m로 간판과 진열이 넓게 보여 베이커리에 유리해요.', '102동 상가 줄 가운데라 양옆 매장 손님이 함께 지나가요.', '대형 베이커리 프랜차이즈 본사와 입점을 협의하고 있어, 매장을 운영하실 분만 찾으면 돼요.'] },
   { id: '128', size: '10', uses: ['food'], useTitle: '쌀국수', useText: '쌀국수 등 한 그릇 식사', area: '전용 16.50평 · 계약 34.10평', rent: '보증금 5,000만 · 월 270만 (부가세 별도) · 조정 협의 가능', sale: '분양가 7억 290만 원', tenant: '임차인 모집 중', point: '외부 노출 · 주차장 인접 · 전면 6m',
     why: ['밖에서 바로 보이고 주차장 입구와 가까워 차로 오는 손님도 들르기 쉬워요.', '베이커리 자리와 닭한상 사이라 두 매장 손님이 앞을 지나가요.', '16평대 실속형이라 회전이 빠른 한 그릇 메뉴에 맞아요.'] },
@@ -69,7 +69,7 @@ const ROOM_PHOTOS: Record<string, Slot[]> = {
   '120': [{ cap: '밖에서 본 전면', src: '/photos/rooms/120-1.jpg' }],
   '122': [{ cap: '외부 · 정문 앞 코너', src: '/photos/rooms/122-ext1.jpg' }, { cap: '외부 · 거리 쪽', src: '/photos/rooms/122-ext2.jpg' }, { cap: '내부 · 홍보관', src: '/photos/rooms/122-in1.jpg' }, { cap: '내부 · 창 쪽', src: '/photos/rooms/122-in2.jpg' }],
   '126': [{ cap: '밖에서 본 전면', src: '/photos/rooms/126-1.jpg' }, { cap: '내부', src: '/photos/rooms/126-2.jpg' }],
-  '127': [{ cap: '밖에서 본 전면', src: '/photos/rooms/127-1.jpg' }, { cap: '내부 · 안쪽에서 본 입구', src: '/photos/rooms/127-2-2.jpg' }, { cap: '내부 · 안쪽 벽', src: '/photos/rooms/127-2-1.jpg' }, { cap: '내부 · 천장 설비', src: '/photos/rooms/127-2-3.jpg' }],
+  '127': [{ cap: '파리바게뜨 임차인 모집', src: '/photos/rooms/127-0-logo.jpg' }, { cap: '밖에서 본 전면', src: '/photos/rooms/127-1.jpg' }, { cap: '내부 · 안쪽에서 본 입구', src: '/photos/rooms/127-2-2.jpg' }, { cap: '내부 · 안쪽 벽', src: '/photos/rooms/127-2-1.jpg' }, { cap: '내부 · 천장 설비', src: '/photos/rooms/127-2-3.jpg' }],
   '128': [{ cap: '밖에서 본 전면', src: '/photos/rooms/128-1.jpg' }, { cap: '내부', src: '/photos/rooms/128-2.jpg' }],
   '129': [{ cap: '밖에서 본 전면', src: '/photos/rooms/129-1-2.jpg' }, { cap: '내부', src: '/photos/rooms/129-2-1.jpg' }, { cap: '내부 · 창 쪽', src: '/photos/rooms/129-2-2.jpg' }, { cap: '102동 코너 전경', src: '/photos/rooms/129-1-1.jpg' }],
   '132': [{ cap: '밖에서 본 전면', src: '/photos/rooms/132-1.jpg' }],
@@ -549,6 +549,7 @@ export default function StoreUnits() {
                   <span className="absolute top-[6px] left-[6px] inline-flex h-[22px] items-center gap-[5px] rounded-[4px] bg-white/95 px-[7px] text-[11px] font-bold text-[#1C1C1E] sm:top-3 sm:left-3 sm:h-[26px] sm:gap-[6px] sm:px-[10px] sm:text-[12px]">
                     <span aria-hidden="true" className="h-[6px] w-[6px] rounded-full" style={{ background: taken ? '#0F1C3A' : ok ? '#FF6F00' : '#A1A1AA' }} />{t.text}
                   </span>
+                  {r.id === '127' && <img src="/photos/brand/paris-baguette.jpg" alt="파리바게뜨" loading="lazy" className="absolute top-[6px] right-[6px] h-[30px] w-[30px] rounded-full object-cover sm:top-3 sm:right-3 sm:h-[44px] sm:w-[44px]" style={{ boxShadow: '0 0 0 2px #fff, 0 6px 14px -6px rgba(15,28,58,.5)' }} />}
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-none sm:gap-[6px] sm:px-1 sm:pt-4">
                   <span className="flex flex-col gap-[2px] sm:flex-row sm:items-baseline sm:justify-between sm:gap-[10px]">
@@ -609,6 +610,7 @@ export default function StoreUnits() {
                 </span>
               )}
               <span className="absolute bottom-[14px] left-[14px] rounded-[6px] bg-[rgba(28,28,30,0.78)] px-3 py-[6px] text-[13px] font-bold text-white">{shot.cap}</span>
+              {cur.id === '127' && shot.src !== '/photos/rooms/127-0-logo.jpg' && <img src="/photos/brand/paris-baguette.jpg" alt="파리바게뜨" className="absolute top-[14px] left-[14px] h-[48px] w-[48px] rounded-full object-cover sm:h-[60px] sm:w-[60px]" style={{ boxShadow: '0 0 0 2px #fff, 0 6px 14px -6px rgba(15,28,58,.5)' }} />}
               {slots.length > 1 && <span className="absolute top-[14px] right-[14px] rounded-[6px] bg-white/90 px-[10px] py-1 text-[12px] font-bold text-[#3F3F46]">{pi + 1} / {slots.length}</span>}
               {slots.length > 1 && ([['이전 사진', -1, 'left-3', 'M15 18l-6-6 6-6'], ['다음 사진', 1, 'right-3', 'M9 18l6-6-6-6']] as [string, number, string, string][]).map(([lb, dir, side, d]) => (
                 <button key={lb} type="button" aria-label={lb} onClick={() => setPh((pi + dir + slots.length) % slots.length)}

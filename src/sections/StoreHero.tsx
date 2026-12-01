@@ -12,7 +12,7 @@ import { useEffect, useRef, useState } from 'react';
 const BASE = '/walk/';
 
 // 거리 사진 (가로로 긴 한 장) · 바닥 높이 · 사람 키 (모두 사진 픽셀 기준)
-const STREET = { src: `${BASE}street.jpg`, w: 7765, h: 640, ground: 606, person: 215 };
+const STREET = { src: `${BASE}street.jpg`, w: 7543, h: 640, ground: 606, person: 215 };
 
 // 사람 그림 묶음 정보 (영상에서 잰 걸음 속도·멈춤 구간 포함, 고치지 마세요)
 type Sheet = { n: number; cols: number; rows: number };
@@ -25,34 +25,36 @@ const SPRITES: Record<Who, Sprite> = {"nurse":{"walk":{"n":31,"cols":12,"rows":3
 type Plan = { who: Who; dir: 1 | -1; x0: number; far: boolean; stops: { x: number; say: string }[]; pass: { from: number; to: number; say: string }[] };
 // 맨 위(간호사)를 화면이 따라갑니다. 어머니와 딸은 같은 그림으로 두 번 나옵니다 (본죽 앞 / 장호덕 앞). 강아지 부부는 137호 앞.
 const PLAN: Plan[] = [
-  { who: 'nurse', dir: 1, x0: -160, far: false, stops: [{ x: 230, say: '따뜻한 아메리카노☕️' }], pass: [{ from: 650, to: 900, say: '겨울엔 라떼 한잔🤎' }, { from: 2150, to: 2500, say: '🗽우와 빵집 생기네?🥖' }, { from: 2990, to: 3340, say: '🍗 닭한상 12월 말 오픈이래' }, { from: 5950, to: 6250, say: '맥주 한 잔 생각나네🍺' }, { from: 7000, to: 7300, say: 'CU 들렀다가 한 잔 하러 가자🍻' }] },
-  { who: 'md', dir: -1, x0: 2100, far: true, stops: [{ x: 1250, say: '🥣 죽은 역시 본죽이지' }], pass: [] },
+  { who: 'nurse', dir: 1, x0: -160, far: false, stops: [{ x: 190, say: '따뜻한 아메리카노☕️' }], pass: [{ from: 540, to: 760, say: '겨울엔 라떼 한잔🤎' }, { from: 1928, to: 2278, say: '🗽여기 파바 생기면 매일 올 텐데 🥖' }, { from: 2768, to: 3118, say: '🍗 닭한상 12월 말 오픈이래' }, { from: 5728, to: 6028, say: '맥주 한 잔 생각나네🍺' }, { from: 6778, to: 7078, say: 'CU 들렀다가 한 잔 하러 가자🍻' }] },
+  { who: 'md', dir: -1, x0: 1957, far: true, stops: [{ x: 1028, say: '🥣 죽은 역시 본죽이지' }], pass: [] },
   // 거리 사진 오른쪽 바깥에서 출발해, 간호사가 장호덕 근처에 올 때 맞춰 장호덕 앞에서 멈춤
-  { who: 'md', dir: -1, x0: 8300, far: true, stops: [{ x: 5000, say: '장호덕 새우김치만두 맛집이야🥟' }], pass: [] },
+  { who: 'md', dir: -1, x0: 8157, far: true, stops: [{ x: 4778, say: '장호덕 새우김치만두 맛집이야🥟' }], pass: [] },
   // 강아지 데리고 가는 부부: 거리 오른쪽 바깥에서 출발해, 간호사가 136호 근처에 올 때 맞춰 137호 앞에서 멈춤
-  { who: 'couple', dir: -1, x0: 12230, far: true, stops: [{ x: 6700, say: '울 강아지 미용할 때 다 됐는데🐶' }], pass: [] },
+  { who: 'couple', dir: -1, x0: 12040, far: true, stops: [{ x: 6478, say: '울 강아지 미용할 때 다 됐는데🐶' }], pass: [] },
 ];
-const LOOP_END = 7830; // 간호사가 여기까지 가면 처음부터 다시
+const LOOP_END = 7608; // 간호사가 여기까지 가면 처음부터 다시
 
 // 누르면 사진이 나오는 가게 (비어 있으면 이름표를 보여 주지 않음)
 // x: 거리 사진 속 가게 위치. -1 이면 아직 거리 사진에 없는 가게 → 장면 위 이름표 없이 아래 버튼으로만 사진 보기
 type Shop = { id: string; name: string; x: number; line: string; photos?: string[]; vacant?: boolean };
 const SHOPS: Shop[] = [
-  { id: '123', name: '메가커피', x: 285, line: '123호 · 카페 · 영업 중', photos: ['/photos/stores/shop-123-in-1.jpg'] },
-  { id: '124', name: '우지커피', x: 793, line: '124호 · 카페 · 영업 중', photos: ['/photos/stores/food-124-1.jpg', '/photos/stores/shop-124-1.jpg'] },
-  { id: '125', name: '본죽&비빔밥', x: 1282, line: '125호 · 죽·비빔밥 · 영업 중', photos: ['/photos/stores/food-125-1.jpg', '/photos/stores/shop-125-in-1.jpg'] },
-  { id: '126', name: '126호', x: 1792, line: '', vacant: true },
-  { id: '127', name: '127호', x: 2290, line: '', vacant: true },
-  { id: '128', name: '128호', x: 2720, line: '', vacant: true },
-  { id: 'parking', name: '주차장', x: 3880, line: '총 608대 주차 가능 (근린생활시설 포함) · 102·103동 사이 출입구', photos: ['/photos/street-07.jpg'] },
-  { id: '134', name: '장호덕 손만두', x: 5296, line: '134·135호 · 손만두·칼국수 · 영업 중', photos: ['/photos/stores/food-134-1.jpg', '/photos/stores/food-134-2.jpg'] },
-  { id: '136', name: '136호', x: 6115, line: '', vacant: true },
-  { id: '137', name: '137호', x: 6587, line: '', vacant: true },
-  { id: '138', name: 'CU', x: 7061, line: '138호 · 편의점 · 영업 중', photos: ['/photos/stores/shop-138-1.jpg'] },
-  { id: '139', name: '139호', x: 7556, line: '', vacant: true },
+  { id: '123', name: '메가커피', x: 223, line: '123호 · 카페 · 영업 중', photos: ['/photos/stores/shop-123-in-1.jpg'] },
+  { id: '124', name: '우지커피', x: 620, line: '124호 · 카페 · 영업 중', photos: ['/photos/stores/food-124-1.jpg', '/photos/stores/shop-124-1.jpg'] },
+  { id: '125', name: '본죽&비빔밥', x: 1060, line: '125호 · 죽·비빔밥 · 영업 중', photos: ['/photos/stores/food-125-1.jpg', '/photos/stores/shop-125-in-1.jpg'] },
+  { id: '126', name: '126호', x: 1570, line: '', vacant: true },
+  { id: '127', name: '127호', x: 2068, line: '', vacant: true },
+  { id: '128', name: '128호', x: 2498, line: '', vacant: true },
+  { id: 'parking', name: '주차장', x: 3658, line: '총 608대 주차 가능 (근린생활시설 포함) · 102·103동 사이 출입구', photos: ['/photos/street-07.jpg'] },
+  { id: '134', name: '장호덕 손만두', x: 5074, line: '134·135호 · 손만두·칼국수 · 영업 중', photos: ['/photos/stores/food-134-1.jpg', '/photos/stores/food-134-2.jpg'] },
+  { id: '136', name: '136호', x: 5893, line: '', vacant: true },
+  { id: '137', name: '137호', x: 6365, line: '', vacant: true },
+  { id: '138', name: 'CU', x: 6839, line: '138호 · 편의점 · 영업 중', photos: ['/photos/stores/shop-138-1.jpg'] },
+  { id: '139', name: '139호', x: 7334, line: '', vacant: true },
 ];
 // 139호는 CU에서 모퉁이를 돌아 있는 자리라, 거리 사진에 넓은 기둥을 두고 "모퉁이" 표시
-const CORNER_X = 7328;
+const CORNER_X = 7106;
+// 127호 유리에 붙인 "파리바게뜨 임차인 모집" 안내 (누르면 127호 상세로)
+const POSTER = { src: `${BASE}127-poster.jpg`, x: 2068, top: 175, size: 245 };
 
 // "Click!" 안내를 이미 본 기기인지 (브라우저 저장소를 못 쓰면 매번 보여 줌)
 const HINT_KEY = 'sw-tag-clicked';
@@ -215,6 +217,10 @@ export default function StoreHero() {
               {s.vacant ? `${s.id}호 입점 가능` : s.name}
             </button>
           ))}
+          <button type="button" className="sw-poster" aria-label="127호 파리바게뜨 임차인 모집 안내 보기" onClick={() => { const r = SHOPS.find((x) => x.id === '127'); if (r) pick(r); }}
+            style={{ left: `${(POSTER.x / STREET.w) * 100}%`, top: `${(POSTER.top / STREET.h) * 100}%`, width: `${(POSTER.size / STREET.w) * 100}%` }}>
+            <img src={POSTER.src} alt="" />
+          </button>
           <span className="sw-corner" style={{ left: `${(CORNER_X / STREET.w) * 100}%` }} aria-hidden="true">모퉁이</span>
           {PLAN.map((p, i) => (
             <div key={i} ref={(el) => { wkRefs.current[i] = el; }} className="sw-wk"><span className="sw-bub" /></div>
@@ -290,6 +296,8 @@ const CSS = `
 /* 처음 오신 분께: 이름표 위에 "Click!" 글씨가 반짝임 */
 .sw-hint::before{content:"Click!";position:absolute;left:50%;bottom:calc(100% + 3px);transform:translateX(-50%);color:#FF671D;font-size:14px;font-weight:900;font-style:italic;letter-spacing:.3px;white-space:nowrap;text-shadow:0 0 6px #fff,0 0 2px #fff,0 1px 2px rgba(15,28,58,.35);animation:swTwinkle 1.1s ease-in-out infinite;animation-delay:var(--d,0s);pointer-events:none}
 @keyframes swTwinkle{0%,100%{opacity:.35;transform:translateX(-50%) scale(.92)}50%{opacity:1;transform:translateX(-50%) scale(1.08);text-shadow:0 0 10px #fff,0 0 4px #FFD7BF,0 1px 2px rgba(15,28,58,.35)}}
+.sw-poster{position:absolute;z-index:1;transform:translateX(-50%);aspect-ratio:1/1;padding:0;border:0;background:none;cursor:pointer;box-shadow:0 10px 24px -10px rgba(0,0,0,.55)}
+.sw-poster img{display:block;width:100%;height:100%;object-fit:cover;border-radius:2px}
 .sw-corner{position:absolute;top:26%;z-index:2;transform:translateX(-50%);writing-mode:vertical-rl;padding:8px 3px;border-radius:4px;background:rgba(15,28,58,.72);color:#fff;font-size:12px;font-weight:800;letter-spacing:2px;pointer-events:none}
 .sw-nav{position:absolute;top:50%;z-index:5;width:48px;height:48px;margin-top:-24px;border:0;border-radius:50%;background:rgba(255,255,255,.94);color:#0F1C3A;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 8px 20px -8px rgba(15,28,58,.5);transition:opacity .25s,transform .2s}
 .sw-nav:hover{transform:scale(1.06)}
