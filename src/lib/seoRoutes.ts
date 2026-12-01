@@ -40,8 +40,24 @@ const COMMON_FOOTER = `
   </div>
 </footer>`;
 
+// 사이트가 뜨기 전 잠깐 보이는 로딩 화면 (사이트가 뜨면 자동으로 사라짐)
+const LOADING_SCREEN = `
+<style>
+.pre-ld{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#F6F4EF;font-family:'Pretendard Variable',Pretendard,'Noto Sans KR',sans-serif}
+.pre-ld b{font-size:30px;font-weight:800;letter-spacing:-.5px;color:#0F1C3A;opacity:0;animation:preIn .6s ease-out .15s forwards}
+.pre-ld b em{font-style:normal;font-weight:500;color:#FF671D;margin-left:5px;font-size:24px}
+.pre-ld i{position:relative;display:block;width:120px;height:3px;border-radius:3px;background:#E7E5E4;overflow:hidden;opacity:0;animation:preIn .6s ease-out .3s forwards}
+.pre-ld i::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:40%;border-radius:3px;background:#FF671D;animation:preRun 1.1s cubic-bezier(.45,0,.25,1) infinite}
+.pre-ld span{font-size:13px;color:#71717A;letter-spacing:.2px;opacity:0;animation:preIn .6s ease-out .45s forwards}
+@keyframes preIn{to{opacity:1}}
+@keyframes preRun{to{left:100%}}
+@media (prefers-reduced-motion:reduce){.pre-ld i::after{animation:none;left:30%}}
+</style>
+<div class="pre-ld" aria-hidden="true"><b>e편한세상<em>CITY</em></b><i></i><span>수원덕산병원 정문 앞 1층 상가·오피스텔</span></div>`;
+
+// 검색엔진용 요약 글은 그대로 두고, 방문자에게는 위 로딩 화면만 보이게 (요약 글은 투명)
 function wrapPage(innerHtml: string): string {
-  return `<div class="min-h-screen bg-[#F5F5F0] text-gray-900">${COMMON_HEADER}<main class="mx-auto max-w-5xl space-y-8 px-6 py-12">${innerHtml}</main>${COMMON_FOOTER}</div>`;
+  return `${LOADING_SCREEN}<div class="min-h-screen bg-[#F5F5F0] text-gray-900" style="opacity:0">${COMMON_HEADER}<main class="mx-auto max-w-5xl space-y-8 px-6 py-12">${innerHtml}</main>${COMMON_FOOTER}</div>`;
 }
 
 export const ROUTE_META: Record<string, RouteSeoMeta> = {
@@ -115,7 +131,7 @@ export const ROUTE_META: Record<string, RouteSeoMeta> = {
             <li><strong>118호</strong> (전용 36.35평 / 계약 75.14평): 갈비탕·냉면·브런치 추천 · 보증금 5,000만 / 월 350만(부가세 별도) · 분양가 9억 4,430만 원</li>
             <li><strong>119호</strong> (전용 58.81평 / 계약 121.87평): 병원 통행로 바로 앞 약국 지정 호실 (분양 전용) · 분양가 122억 2,000만 원</li>
             <li><strong>120호</strong> (전용 56.73평 / 계약 117.26평): 병원 통행로 바로 앞 약국 지정 호실 (분양 전용) · 분양가 87억 8,000만 원</li>
-            <li><strong>122호</strong> (전용 44.25평 / 계약 91.47평): 정문 앞 코너 약국(임대·분양 가능, 현 홍보관 자리) · 임대 조건 협의 · 분양가 69억 원</li>
+            <li><strong>122호</strong> (전용 44.25평 / 계약 91.47평): 정문 앞 코너 약국(임대·분양 가능, 임대차 계약 시 즉시 입점) · 임대 조건 협의 · 분양가 69억 원</li>
             <li><strong>126호</strong> (전용 23.44평 / 계약 48.45평): 음식점·사무실 추천 · 보증금 5,000만 / 월 320만(부가세 별도) · 분양가 8억 3,780만 원</li>
             <li><strong>127호</strong> (전용 25.47평 / 계약 52.65평 · 전면 7m): 베이커리 프랜차이즈 가맹 운영 임차인 모집 중 · 보증금 5,000만 / 월 350만(부가세 별도) · 분양 협의 중</li>
             <li><strong>128호</strong> (전용 16.50평 / 계약 34.10평 · 전면 6m): 쌀국수 등 한 그릇 식사 추천 · 보증금 5,000만 / 월 270만(부가세 별도) · 분양가 7억 290만 원</li>

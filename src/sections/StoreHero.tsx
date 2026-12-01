@@ -26,13 +26,14 @@ type Plan = { who: Who; dir: 1 | -1; x0: number; far: boolean; stops: { x: numbe
 // 맨 위(간호사)를 화면이 따라갑니다. 어머니와 딸은 같은 그림으로 두 번 나옵니다 (본죽 앞 / 장호덕 앞). 강아지 부부는 137호 앞.
 const PLAN: Plan[] = [
   { who: 'nurse', dir: 1, x0: -160, far: false, stops: [{ x: 190, say: '따뜻한 아메리카노☕️' }], pass: [{ from: 540, to: 760, say: '겨울엔 라떼 한잔🤎' }, { from: 1928, to: 2278, say: '🗽여기 파바 생기면 매일 올 텐데 🥖' }, { from: 2768, to: 3118, say: '🍗 닭한상 12월 말 오픈이래' }, { from: 5728, to: 6028, say: '맥주 한 잔 생각나네🍺' }, { from: 6778, to: 7078, say: 'CU 들렀다가 한 잔 하러 가자🍻' }] },
-  { who: 'md', dir: -1, x0: 1957, far: true, stops: [{ x: 1028, say: '🥣 죽은 역시 본죽이지' }], pass: [] },
+  { who: 'md', dir: -1, x0: 1957, far: true, stops: [{ x: 1028, say: '🥣 죽은 역시 본죽이지' }], pass: [{ from: 1028, to: 1310, say: '🥣 죽은 역시 본죽이지' }] }, // 125호 오른쪽 끝부터 말풍선
   // 거리 사진 오른쪽 바깥에서 출발해, 간호사가 장호덕 근처에 올 때 맞춰 장호덕 앞에서 멈춤
-  { who: 'md', dir: -1, x0: 8157, far: true, stops: [{ x: 4778, say: '장호덕 새우김치만두 맛집이야🥟' }], pass: [] },
+  { who: 'md', dir: -1, x0: 8157, far: true, stops: [{ x: 4778, say: '장호덕 새우김치만두 맛집이야🥟' }], pass: [{ from: 4778, to: 5649, say: '장호덕 새우김치만두 맛집이야🥟' }] }, // 135호부터 말풍선
   // 강아지 데리고 가는 부부: 거리 오른쪽 바깥에서 출발해, 간호사가 136호 근처에 올 때 맞춰 137호 앞에서 멈춤
-  { who: 'couple', dir: -1, x0: 12040, far: true, stops: [{ x: 6478, say: '울 강아지 미용할 때 다 됐는데🐶' }], pass: [] },
+  { who: 'couple', dir: -1, x0: 12040, far: true, stops: [{ x: 6478, say: '울 강아지 미용할 때 다 됐는데🐶' }], pass: [{ from: 6478, to: 6800, say: '울 강아지 미용할 때 다 됐는데🐶' }] }, // CU 앞부터 말풍선
 ];
-const LOOP_END = 7608; // 간호사가 여기까지 가면 처음부터 다시
+const LOOP_END = 7608;
+const BUBBLE_MS = 4200; // 말풍선이 보이는 시간 (멈춘 뒤·지나간 뒤 기준) // 간호사가 여기까지 가면 처음부터 다시
 
 // 누르면 사진이 나오는 가게 (비어 있으면 이름표를 보여 주지 않음)
 // x: 거리 사진 속 가게 위치. -1 이면 아직 거리 사진에 없는 가게 → 장면 위 이름표 없이 아래 버튼으로만 사진 보기
@@ -101,10 +102,11 @@ export default function StoreHero() {
         const sc = o.p.far ? 0.94 : 1;
         o.dh = STREET.person * k * 1.04 * sc; o.dw = o.dh * o.c.w / o.c.h;
         Object.assign(o.el.style, { width: `${o.dw}px`, height: `${o.dh}px`, top: `${(STREET.ground - (o.p.far ? 10 : 0)) * k - o.dh}px`, zIndex: o.p.far ? '1' : '2' });
+        o.el.classList.toggle('sw-far', o.p.far); // 뒤쪽 사람 말풍선은 조금 위로 (앞사람 말풍선과 겹치지 않게)
         o.src = '';
       }
     };
-    const say = (o: W, text: string, now: number) => { o.bub.textContent = text; o.bub.classList.add('on'); o.hideAt = now + 2400; };
+    const say = (o: W, text: string, now: number) => { o.bub.textContent = text; o.bub.classList.add('on'); o.hideAt = now + BUBBLE_MS; };
     const draw = (o: W) => {
       const s = o.mode === 'walk' ? o.c.walk : o.c.act, src = `${BASE}${o.id}-${o.mode}.webp`;
       if (o.src !== src) { o.el.style.backgroundImage = `url(${src})`; o.el.style.backgroundSize = `${o.dw * s.cols}px ${o.dh * s.rows}px`; o.src = src; }
@@ -176,6 +178,14 @@ export default function StoreHero() {
         if (W[0].x > LOOP_END) reset();
       }
       camera(W[0].x, now);
+      // 말풍선이 화면 양 끝에서 잘리지 않도록 안쪽으로 밀기
+      const sw = scene.clientWidth;
+      for (const o of W) {
+        if (!o.bub.classList.contains('on')) continue;
+        const cx = o.x * k - cam, half = o.bub.offsetWidth / 2, pad = 10;
+        const shift = cx < 0 || cx > sw ? 0 : Math.min(0, sw - pad - (cx + half)) + Math.max(0, pad - (cx - half)); // 사람이 화면 안에 있을 때만
+        o.bub.style.marginLeft = `${shift}px`;
+      }
       if (visible) raf = requestAnimationFrame(step);
     };
     const io = new IntersectionObserver(([e]) => {
@@ -289,6 +299,7 @@ const CSS = `
 .sw-wk::after{content:"";position:absolute;left:12%;right:12%;bottom:-1.5%;height:5%;border-radius:50%;background:radial-gradient(ellipse at center,rgba(15,28,58,.28),rgba(15,28,58,0) 70%);z-index:-1}
 .sw-bub{position:absolute;left:50%;bottom:100%;transform:translate(-50%,6px);margin-bottom:6px;background:rgba(255,255,255,.96);border-radius:16px;padding:9px 15px;font-size:16px;font-weight:800;color:#0F1C3A;white-space:nowrap;box-shadow:0 8px 20px -10px rgba(15,28,58,.45);opacity:0;transition:opacity .35s,transform .35s;pointer-events:none}
 .sw-bub.on{opacity:1;transform:translate(-50%,0)}
+.sw-far .sw-bub{margin-bottom:44px}
 .sw-ai{position:absolute;right:16px;bottom:10px;z-index:4;font-size:11px;font-weight:700;color:#71717A;background:rgba(255,255,255,.85);padding:4px 8px;border-radius:6px}
 .sw-tag{position:absolute;top:11%;z-index:3;transform:translateX(-50%);border:0;border-radius:999px;background:rgba(15,28,58,.86);color:#fff;font-family:inherit;font-size:13px;font-weight:800;padding:7px 12px;cursor:pointer;white-space:nowrap;box-shadow:0 6px 16px -8px rgba(15,28,58,.6)}
 .sw-tag::after{content:" ›";opacity:.7}
