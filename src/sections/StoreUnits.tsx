@@ -71,7 +71,7 @@ const ROOM_PHOTOS: Record<string, Slot[]> = {
   '126': [{ cap: '밖에서 본 전면', src: '/photos/rooms/126-1.jpg' }, { cap: '내부', src: '/photos/rooms/126-2.jpg' }],
   '127': [{ cap: '파리바게뜨 임차인 모집', src: '/photos/rooms/127-0-logo.jpg' }, { cap: '밖에서 본 전면', src: '/photos/rooms/127-1.jpg' }, { cap: '내부 · 안쪽에서 본 입구', src: '/photos/rooms/127-2-2.jpg' }, { cap: '내부 · 안쪽 벽', src: '/photos/rooms/127-2-1.jpg' }, { cap: '내부 · 천장 설비', src: '/photos/rooms/127-2-3.jpg' }],
   '128': [{ cap: '밖에서 본 전면', src: '/photos/rooms/128-1.jpg' }, { cap: '내부', src: '/photos/rooms/128-2.jpg' }],
-  '129': [{ cap: '밖에서 본 전면', src: '/photos/rooms/129-1-2.jpg' }, { cap: '내부', src: '/photos/rooms/129-2-1.jpg' }, { cap: '내부 · 창 쪽', src: '/photos/rooms/129-2-2.jpg' }, { cap: '102동 코너 전경', src: '/photos/rooms/129-1-1.jpg' }],
+  '129': [{ cap: '밖에서 본 전면', src: '/photos/rooms/129-1-2.jpg' }, { cap: '내부 · 닭한상 인테리어 공사 중', src: '/photos/rooms/129-3-1.jpg' }, { cap: '내부 · 창가 좌석 자리', src: '/photos/rooms/129-3-2.jpg' }, { cap: '내부 · 주방 후드 설치', src: '/photos/rooms/129-3-3.jpg' }, { cap: '102동 코너 전경', src: '/photos/rooms/129-1-1.jpg' }],
   '132': [{ cap: '밖에서 본 전면', src: '/photos/rooms/132-1.jpg' }],
   '136': [{ cap: '밖에서 본 전면', src: '/photos/rooms/136-1.jpg' }],
   '137': [{ cap: '밖에서 본 전면', src: '/photos/rooms/137-1.jpg' }, { cap: '내부', src: '/photos/rooms/137-2-1.jpg' }, { cap: '입구에서 본 내부', src: '/photos/rooms/137-2-2.jpg' }, { cap: '내부 · 창 쪽 기둥', src: '/photos/rooms/137-2-3.jpg' }],
@@ -390,7 +390,7 @@ export default function StoreUnits() {
           <h2 className="m-0 text-[30px] font-extrabold tracking-[-1px] sm:text-[36px]">입점추천</h2>
           <span aria-hidden="true" className="h-1 w-16 bg-[#FF6F00]" />
           <p className="mt-[6px] mb-0 text-[16px] text-[#3F3F46] sm:text-[17px]">
-            <strong className="text-[#1C1C1E]">원하시는 평수와 업종을 선택해 주세요.</strong> 해당하는 호실이 표시되고, 호실을 누르면 상세 조건을 보실 수 있습니다.
+            <strong className="text-[#1C1C1E]">찾으시는 자리를 고르거나, 평수와 업종으로 호실을 찾아 보세요.</strong> 호실을 누르면 상세 조건을 보실 수 있습니다.
           </p>
         </div>
 
@@ -410,37 +410,6 @@ export default function StoreUnits() {
               </button>
             );
           })}
-        </div>
-
-        {/* 평수 / 업종 칩 */}
-        <div className="flex flex-col gap-[10px] rounded-[6px] bg-[#F7F7F5] py-3 sm:gap-3 sm:px-6 sm:py-5">
-          {([['평수', SIZES, size, (v: string) => applyFilter({ size: v })], ['업종', USES, use, (v: string) => applyFilter({ use: v })]] as [string, [string, string][], string, (v: string) => void][]).map(([label, list, val, pick]) => (
-            <div key={label} className="flex items-center gap-2 pl-4 sm:pl-0">
-              <span className="w-[40px] flex-none text-[13px] font-bold text-[#3F3F46] sm:w-[52px] sm:text-[14px]">{label}</span>
-              <div className="relative min-w-0 flex-1">
-                <div className="su-chips flex items-center gap-2 overflow-x-auto pr-12 sm:flex-wrap sm:overflow-visible sm:pr-0">
-                  {list.map(([k, t]) => {
-                    const on = val === k;
-                    return (
-                      <button
-                        key={k} type="button" aria-pressed={on} onClick={(e) => { pick(k); e.currentTarget.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' }); }}
-                        className={`h-9 flex-none cursor-pointer rounded-[4px] border px-3 text-[13px] whitespace-nowrap sm:h-auto sm:min-h-10 sm:px-4 sm:text-[14px] ${on ? 'border-[#1C1C1E] bg-[#1C1C1E] font-bold text-white' : 'border-[#D4D4D8] bg-white text-[#1C1C1E]'}`}
-                      >{t}</button>
-                    );
-                  })}
-                </div>
-                {/* 휴대폰: 오른쪽 끝 흐림 + 넘기기 버튼 (더 있다는 표시) */}
-                <span aria-hidden="true" className="pointer-events-none absolute top-0 right-0 bottom-0 w-14 bg-gradient-to-l from-[#F7F7F5] from-40% to-transparent sm:hidden" />
-                <button
-                  type="button" aria-label={`${label} 더 보기`}
-                  onClick={(e) => { const row = e.currentTarget.parentElement?.querySelector('.su-chips'); if (!row) return; const end = row.scrollLeft + row.clientWidth >= row.scrollWidth - 4; row.scrollTo({ left: end ? 0 : row.scrollLeft + 160, behavior: 'smooth' }); }}
-                  className="absolute top-1/2 right-2 inline-flex h-7 w-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#D4D4D8] bg-white text-[#3F3F46] shadow-[0_2px_6px_rgba(0,0,0,0.12)] sm:hidden"
-                >
-                  <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18l6-6-6-6" /></svg>
-                </button>
-              </div>
-            </div>
-          ))}
         </div>
 
         {/* 1층 배치도 */}
@@ -504,6 +473,38 @@ export default function StoreUnits() {
             </>
           )}
           <p className="m-0 text-[11px] text-[#A1A1AA]">이해를 돕기 위한 간략도이며 실제 비율과 다를 수 있어요</p>
+        </div>
+
+        {/* 평수 / 업종 칩 (배치도 아래, 호실 카드 바로 위로 옮김: 고르면 바로 아래 카드가 반응) */}
+        <div className="flex flex-col gap-[10px] rounded-[6px] bg-[#F7F7F5] py-3 sm:gap-3 sm:px-6 sm:py-5">
+          <p className="m-0 pl-4 text-[15px] font-extrabold text-[#0F1C3A] sm:pl-0 sm:text-[16px]">평수·업종으로 호실 찾기</p>
+          {([['평수', SIZES, size, (v: string) => applyFilter({ size: v })], ['업종', USES, use, (v: string) => applyFilter({ use: v })]] as [string, [string, string][], string, (v: string) => void][]).map(([label, list, val, pick]) => (
+            <div key={label} className="flex items-center gap-2 pl-4 sm:pl-0">
+              <span className="w-[40px] flex-none text-[13px] font-bold text-[#3F3F46] sm:w-[52px] sm:text-[14px]">{label}</span>
+              <div className="relative min-w-0 flex-1">
+                <div className="su-chips flex items-center gap-2 overflow-x-auto pr-12 sm:flex-wrap sm:overflow-visible sm:pr-0">
+                  {list.map(([k, t]) => {
+                    const on = val === k;
+                    return (
+                      <button
+                        key={k} type="button" aria-pressed={on} onClick={(e) => { pick(k); e.currentTarget.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' }); }}
+                        className={`h-9 flex-none cursor-pointer rounded-[4px] border px-3 text-[13px] whitespace-nowrap sm:h-auto sm:min-h-10 sm:px-4 sm:text-[14px] ${on ? 'border-[#1C1C1E] bg-[#1C1C1E] font-bold text-white' : 'border-[#D4D4D8] bg-white text-[#1C1C1E]'}`}
+                      >{t}</button>
+                    );
+                  })}
+                </div>
+                {/* 휴대폰: 오른쪽 끝 흐림 + 넘기기 버튼 (더 있다는 표시) */}
+                <span aria-hidden="true" className="pointer-events-none absolute top-0 right-0 bottom-0 w-14 bg-gradient-to-l from-[#F7F7F5] from-40% to-transparent sm:hidden" />
+                <button
+                  type="button" aria-label={`${label} 더 보기`}
+                  onClick={(e) => { const row = e.currentTarget.parentElement?.querySelector('.su-chips'); if (!row) return; const end = row.scrollLeft + row.clientWidth >= row.scrollWidth - 4; row.scrollTo({ left: end ? 0 : row.scrollLeft + 160, behavior: 'smooth' }); }}
+                  className="absolute top-1/2 right-2 inline-flex h-7 w-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#D4D4D8] bg-white text-[#3F3F46] shadow-[0_2px_6px_rgba(0,0,0,0.12)] sm:hidden"
+                >
+                  <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18l6-6-6-6" /></svg>
+                </button>
+              </div>
+            </div>
+          ))}
         </div>
 
         {/* 결과 줄 */}

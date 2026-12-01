@@ -45,6 +45,7 @@ const SHOPS: Shop[] = [
   { id: '126', name: '126호', x: 1570, line: '', vacant: true },
   { id: '127', name: '127호', x: 2068, line: '', vacant: true },
   { id: '128', name: '128호', x: 2498, line: '', vacant: true },
+  { id: '129', name: '닭한상 오픈 준비 현장', x: 2945, line: '129호 · 닭한상(삼계탕·닭볶음탕) · 12월 말 오픈 예정 · 인테리어 공사 중', photos: ['/photos/rooms/129-3-1.jpg', '/photos/rooms/129-3-3.jpg'] },
   { id: 'parking', name: '주차장', x: 3658, line: '총 608대 주차 가능 (근린생활시설 포함) · 102·103동 사이 출입구', photos: ['/photos/street-07.jpg'] },
   { id: '134', name: '장호덕 손만두', x: 5074, line: '134·135호 · 손만두·칼국수 · 영업 중', photos: ['/photos/stores/food-134-1.jpg', '/photos/stores/food-134-2.jpg'] },
   { id: '136', name: '136호', x: 5893, line: '', vacant: true },
