@@ -37,7 +37,8 @@ const BUBBLE_MS = 4200; // 말풍선이 보이는 시간 (멈춘 뒤·지나간 
 
 // 누르면 사진이 나오는 가게 (비어 있으면 이름표를 보여 주지 않음)
 // x: 거리 사진 속 가게 위치. -1 이면 아직 거리 사진에 없는 가게 → 장면 위 이름표 없이 아래 버튼으로만 사진 보기
-type Shop = { id: string; name: string; x: number; line: string; photos?: string[]; vacant?: boolean };
+// wide: 가로 사진(4:3)이면 true → 한 장씩 크게, 옆으로 넘겨 보기
+type Shop = { id: string; name: string; x: number; line: string; photos?: string[]; vacant?: boolean; wide?: boolean };
 const SHOPS: Shop[] = [
   { id: '123', name: '메가커피', x: 223, line: '123호 · 카페 · 영업 중', photos: ['/photos/stores/shop-123-in-1.jpg'] },
   { id: '124', name: '우지커피', x: 620, line: '124호 · 카페 · 영업 중', photos: ['/photos/stores/food-124-1.jpg', '/photos/stores/shop-124-1.jpg'] },
@@ -45,7 +46,7 @@ const SHOPS: Shop[] = [
   { id: '126', name: '126호', x: 1570, line: '', vacant: true },
   { id: '127', name: '127호', x: 2068, line: '', vacant: true },
   { id: '128', name: '128호', x: 2498, line: '', vacant: true },
-  { id: '129', name: '닭한상 오픈 준비 현장', x: 2945, line: '129호 · 닭한상(삼계탕·닭볶음탕) · 12월 말 오픈 예정 · 인테리어 공사 중', photos: ['/photos/rooms/129-3-1.jpg', '/photos/rooms/129-3-3.jpg'] },
+  { id: '129', name: '닭한상 오픈 준비 현장', x: 2945, line: '129호 · 닭한상(삼계탕·닭볶음탕) · 12월 말 오픈 예정 · 인테리어 공사 중', photos: ['/photos/rooms/129-3-1.jpg', '/photos/rooms/129-3-2.jpg', '/photos/rooms/129-3-3.jpg'], wide: true },
   { id: 'parking', name: '주차장', x: 3658, line: '총 608대 주차 가능 (근린생활시설 포함) · 102·103동 사이 출입구', photos: ['/photos/street-07.jpg'] },
   { id: '134', name: '장호덕 손만두', x: 5074, line: '134·135호 · 손만두·칼국수 · 영업 중', photos: ['/photos/stores/food-134-1.jpg', '/photos/stores/food-134-2.jpg'] },
   { id: '136', name: '136호', x: 5893, line: '', vacant: true },
@@ -76,7 +77,8 @@ export default function StoreHero() {
   const [open, setOpen] = useState<Shop | null>(null);
   const [clicked, setClicked] = useState(readHint);
 
-  useEffect(() => { pausedRef.current = !!open; }, [open]);
+  const [pi, setPi] = useState(0); // 가로 사진 카드: 지금 보는 사진 번호
+  useEffect(() => { pausedRef.current = !!open; setPi(0); }, [open]);
 
   useEffect(() => {
     const scene = sceneRef.current, world = worldRef.current;
@@ -246,11 +248,24 @@ export default function StoreHero() {
         <span className="sw-ai">거리: 실제 사진 · 인물: 연출 이미지</span>
 
         {open && (
-          <div className="sw-card" role="dialog" aria-label={`${open.name} 사진`}>
+          <div className={`sw-card ${open.wide ? 'sw-card-wide' : ''}`} role="dialog" aria-label={`${open.name} 사진`}>
             <button type="button" className="sw-x" aria-label="닫기" onClick={() => setOpen(null)}>×</button>
-            <div className="sw-ph">
-              {(open.photos || []).slice(0, 2).map((p) => <img key={p} src={p} alt={`${open.name} 사진`} />)}
-            </div>
+            {open.wide && open.photos ? (
+              <div className="sw-slide">
+                <img src={open.photos[pi]} alt={`${open.name} 사진 ${pi + 1}`} />
+                {open.photos.length > 1 && (
+                  <>
+                    <button type="button" className="sw-sl sw-sl-p" aria-label="이전 사진" onClick={() => setPi((pi - 1 + open.photos!.length) % open.photos!.length)}>‹</button>
+                    <button type="button" className="sw-sl sw-sl-n" aria-label="다음 사진" onClick={() => setPi((pi + 1) % open.photos!.length)}>›</button>
+                    <span className="sw-sl-c">{pi + 1} / {open.photos.length}</span>
+                  </>
+                )}
+              </div>
+            ) : (
+              <div className="sw-ph">
+                {(open.photos || []).slice(0, 2).map((p) => <img key={p} src={p} alt={`${open.name} 사진`} />)}
+              </div>
+            )}
             <p className="sw-cn">{open.name}</p>
             <p className="sw-cl">{open.line}</p>
           </div>
@@ -333,6 +348,12 @@ const CSS = `
 .sw-ph{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .sw-ph img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;filter:saturate(.9) contrast(1.03) sepia(.07)}
 .sw-ph img:only-child{grid-column:1 / -1;aspect-ratio:4/3}
+.sw-card-wide{width:360px;top:10px}
+.sw-slide{position:relative;border-radius:8px;overflow:hidden;background:#E7E5E4}
+.sw-slide img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;filter:saturate(.9) contrast(1.03) sepia(.07)}
+.sw-sl{position:absolute;top:50%;width:36px;height:36px;margin-top:-18px;border:0;border-radius:50%;background:rgba(255,255,255,.92);color:#0F1C3A;font-size:22px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.sw-sl-p{left:8px}.sw-sl-n{right:8px}
+.sw-sl-c{position:absolute;right:8px;bottom:8px;padding:3px 8px;border-radius:6px;background:rgba(15,28,58,.72);color:#fff;font-size:12px;font-weight:700}
 .sw-cn{margin:10px 2px 0;font-size:17px;font-weight:800;color:#0F1C3A}
 .sw-cl{margin:2px 2px 2px;font-size:13px;color:#52525B}
 .sw-x{position:absolute;right:8px;top:8px;z-index:1;width:32px;height:32px;border:0;border-radius:50%;background:rgba(255,255,255,.92);font-size:20px;line-height:1;cursor:pointer;color:#0F1C3A;box-shadow:0 2px 8px rgba(0,0,0,.15)}
@@ -352,7 +373,7 @@ const CSS = `
   .sw-chip-row::-webkit-scrollbar{display:none}
   .sw-chip{font-size:14px;padding:8px 14px}
   .sw-act{flex-direction:column;align-items:flex-start;gap:14px;margin-top:16px}
-  .sw-card{position:fixed;left:0;right:0;top:auto;bottom:0;width:auto;z-index:61;border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+  .sw-card,.sw-card-wide{position:fixed;left:0;right:0;top:auto;bottom:0;width:auto;z-index:61;border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
   .sw-dim{display:block;position:fixed;inset:0;z-index:60;border:0;background:rgba(15,28,58,.45)}
 }
 @media (prefers-reduced-motion:reduce){.sw-hint::before{animation:none;opacity:1}.sw-nav,.sw-ic{transition:none}}
