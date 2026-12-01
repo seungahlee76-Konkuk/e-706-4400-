@@ -46,10 +46,11 @@ const OPEN: Row[] = [
 
 // 맨 위 "집중 모집" 카드 3장
 // logo: 사진 오른쪽 위에 붙는 브랜드 로고 / notice: 카드 맨 아래 작은 안내 한 줄
-type Focus = { id: string; img: string; pos?: string; title: string; lines: string[]; meta: string; logo?: string; notice?: string };
+type Focus = { id: string; img: string; pos?: string; thumb?: string; thumbPos?: string; title: string; lines: string[]; meta: string; logo?: string; notice?: string };
 const FOCUS: Focus[] = [
   {
-    id: '122', img: '/photos/rooms/122-ext1.jpg', pos: '50% 55%',
+    id: '122', img: '/photos/rooms/122-exit3.jpg', pos: '75% 60%',
+    thumb: '/photos/rooms/122-ext1.jpg', thumbPos: '50% 55%',
     title: '덕산병원 정문 앞 코너, 약국 임차인 모집',
     lines: ['병원 정문에서 나오면 바로 보이는 코너 자리입니다.', '임대차 계약 체결 시 즉시 인도되어, 희망하시는 일정에 맞춰 입점하실 수 있습니다.'],
     meta: '전용 44.25평 · 1층 코너 · 임대·분양 모두 가능',
@@ -102,7 +103,7 @@ function FocusCards() {
               <button type="button" aria-expanded={on} onClick={() => setOpen(on ? null : f.id)}
                 className="flex w-full cursor-pointer items-center gap-3 border-0 bg-transparent p-3 text-left sm:hidden">
                 <span className="relative block h-[84px] w-[84px] flex-none overflow-hidden rounded-[8px]">
-                  <img src={f.img} alt={`${f.id}호 외관`} loading="lazy" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: f.pos, filter: 'saturate(.9) sepia(.07)' }} />
+                  <img src={f.thumb ?? f.img} alt={`${f.id}호 외관`} loading="lazy" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: f.thumbPos ?? f.pos, filter: 'saturate(.9) sepia(.07)' }} />
                   {logoBadge(f, false)}
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col gap-1">
