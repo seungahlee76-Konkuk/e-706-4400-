@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 
 /* ───────── 상가 히어로 (/store 맨 위) ─────────
    위: 제목(가운데) / 가운데: 실제 매장 정면 사진을 이어 붙인 거리 위로 연출 인물이 걸어가며 가게 앞에서 멈춤
    아래: 가게 이름 버튼(누르면 음식·매장 사진) / 전화번호 + "바로 입점 가능한 9개 호실 보기"
-   - 사진 위 이름표 위에 "Click!" 글씨가 반짝입니다. 한 번 누르면 그 기기에서는 더 이상 뜨지 않습니다.
+   - 사진 위 이름표 위에 "Click!" 글씨가 반짝입니다. 이름표를 한 번 누르면 숨겨지고, 사이트에 새로 들어올 때(새 탭·새 방문)마다 다시 반짝입니다.
+   - PC: 이름표를 누르면 그 가게 이름표 바로 아래에 사진 카드가 뜹니다 (바깥을 누르면 닫힘). 휴대폰: 화면 아래에서 올라옵니다.
    - 화면이 간호사를 따라 자동으로 오른쪽으로 움직입니다. ‹ › 버튼으로 직접 넘겨 볼 수 있고, 8초 뒤 다시 따라갑니다.
    - 화면에 보일 때만 움직이고, 벗어나면 멈춥니다. "움직임 줄이기" 설정이면 멈춘 장면만 보여 줍니다.
    - 그림·사진 파일은 사용자가 GitHub public/walk/ 에 직접 올립니다.
@@ -12,7 +13,7 @@ import { useEffect, useRef, useState } from 'react';
 const BASE = '/walk/';
 
 // 거리 사진 (가로로 긴 한 장) · 바닥 높이 · 사람 키 (모두 사진 픽셀 기준)
-const STREET = { src: `${BASE}street.jpg`, w: 7543, h: 640, ground: 606, person: 215 };
+const STREET = { src: `${BASE}street.jpg`, w: 7318, h: 640, ground: 606, person: 215 };
 
 // 사람 그림 묶음 정보 (영상에서 잰 걸음 속도·멈춤 구간 포함, 고치지 마세요)
 type Sheet = { n: number; cols: number; rows: number };
@@ -25,14 +26,14 @@ const SPRITES: Record<Who, Sprite> = {"nurse":{"walk":{"n":31,"cols":12,"rows":3
 type Plan = { who: Who; dir: 1 | -1; x0: number; far: boolean; stops: { x: number; say: string }[]; pass: { from: number; to: number; say: string }[] };
 // 맨 위(간호사)를 화면이 따라갑니다. 어머니와 딸은 같은 그림으로 두 번 나옵니다 (본죽 앞 / 장호덕 앞). 강아지 부부는 137호 앞.
 const PLAN: Plan[] = [
-  { who: 'nurse', dir: 1, x0: -160, far: false, stops: [{ x: 190, say: '따뜻한 아메리카노☕️' }], pass: [{ from: 540, to: 760, say: '겨울엔 라떼 한잔🤎' }, { from: 1928, to: 2278, say: '🗽여기 파바 생기면 매일 올 텐데 🥖' }, { from: 2768, to: 3118, say: '🍗 닭한상 12월 말 오픈이래' }, { from: 5728, to: 6028, say: '맥주 한 잔 생각나네🍺' }, { from: 6778, to: 7078, say: 'CU 들렀다가 한 잔 하러 가자🍻' }] },
-  { who: 'md', dir: -1, x0: 1957, far: true, stops: [{ x: 1028, say: '🥣 죽은 역시 본죽이지' }], pass: [{ from: 1028, to: 1310, say: '🥣 죽은 역시 본죽이지' }] }, // 125호 오른쪽 끝부터 말풍선
+  { who: 'nurse', dir: 1, x0: -160, far: false, stops: [{ x: 158, say: '따뜻한 아메리카노☕️' }], pass: [{ from: 466, to: 686, say: '겨울엔 라떼 한잔🤎' }, { from: 1806, to: 2156, say: '🗽여기 파바 생기면 매일 올 텐데 🥖' }, { from: 2688, to: 3038, say: '🍗 닭한상 12월 말 오픈이래' }, { from: 5585, to: 5885, say: '맥주 한 잔 생각나네🍺' }, { from: 6570, to: 6853, say: 'CU 들렀다가 한 잔 하러 가자🍻' }] },
+  { who: 'md', dir: -1, x0: 1835, far: true, stops: [{ x: 949, say: '🥣 죽은 역시 본죽이지' }], pass: [{ from: 949, to: 1231, say: '🥣 죽은 역시 본죽이지' }] }, // 125호 오른쪽 끝부터 말풍선
   // 거리 사진 오른쪽 바깥에서 출발해, 간호사가 장호덕 근처에 올 때 맞춰 장호덕 앞에서 멈춤
-  { who: 'md', dir: -1, x0: 8157, far: true, stops: [{ x: 4778, say: '장호덕 새우김치만두 맛집이야🥟' }], pass: [{ from: 4778, to: 5649, say: '장호덕 새우김치만두 맛집이야🥟' }] }, // 135호부터 말풍선
+  { who: 'md', dir: -1, x0: 7932, far: true, stops: [{ x: 4658, say: '장호덕 새우김치만두 맛집이야🥟' }], pass: [{ from: 4658, to: 5529, say: '장호덕 새우김치만두 맛집이야🥟' }] }, // 135호부터 말풍선
   // 강아지 데리고 가는 부부: 거리 오른쪽 바깥에서 출발해, 간호사가 136호 근처에 올 때 맞춰 137호 앞에서 멈춤
-  { who: 'couple', dir: -1, x0: 12040, far: true, stops: [{ x: 6478, say: '울 강아지 미용할 때 다 됐는데🐶' }], pass: [{ from: 6478, to: 6800, say: '울 강아지 미용할 때 다 됐는데🐶' }] }, // CU 앞부터 말풍선
+  { who: 'couple', dir: -1, x0: 11815, far: true, stops: [{ x: 6299, say: '울 강아지 미용할 때 다 됐는데🐶' }], pass: [{ from: 6299, to: 6592, say: '울 강아지 미용할 때 다 됐는데🐶' }] }, // CU 앞부터 말풍선
 ];
-const LOOP_END = 7608;
+const LOOP_END = 7383;
 const BUBBLE_MS = 4200; // 말풍선이 보이는 시간 (멈춘 뒤·지나간 뒤 기준) // 간호사가 여기까지 가면 처음부터 다시
 
 // 누르면 사진이 나오는 가게 (비어 있으면 이름표를 보여 주지 않음)
@@ -40,30 +41,31 @@ const BUBBLE_MS = 4200; // 말풍선이 보이는 시간 (멈춘 뒤·지나간 
 // wide: 가로 사진(4:3)이면 true → 한 장씩 크게, 옆으로 넘겨 보기
 type Shop = { id: string; name: string; x: number; line: string; photos?: string[]; vacant?: boolean; wide?: boolean };
 const SHOPS: Shop[] = [
-  { id: '123', name: '메가커피', x: 223, line: '123호 · 카페 · 영업 중', photos: ['/photos/stores/shop-123-in-1.jpg'] },
-  { id: '124', name: '우지커피', x: 620, line: '124호 · 카페 · 영업 중', photos: ['/photos/stores/food-124-1.jpg', '/photos/stores/shop-124-1.jpg'] },
-  { id: '125', name: '본죽&비빔밥', x: 1060, line: '125호 · 죽·비빔밥 · 영업 중', photos: ['/photos/stores/food-125-1.jpg', '/photos/stores/shop-125-in-1.jpg'] },
-  { id: '126', name: '126호', x: 1570, line: '', vacant: true },
-  { id: '127', name: '127호', x: 2068, line: '', vacant: true },
-  { id: '128', name: '128호', x: 2498, line: '', vacant: true },
-  { id: '129', name: '닭한상 오픈 준비 현장', x: 2945, line: '129호 · 닭한상(삼계탕·닭볶음탕) · 12월 말 오픈 예정 · 인테리어 공사 중', photos: ['/photos/rooms/129-3-1.jpg', '/photos/rooms/129-3-2.jpg', '/photos/rooms/129-3-3.jpg'], wide: true },
-  { id: 'parking', name: '주차장', x: 3658, line: '총 608대 주차 가능 (근린생활시설 포함) · 102·103동 사이 출입구', photos: ['/photos/street-07.jpg'] },
-  { id: '134', name: '장호덕 손만두', x: 5074, line: '134·135호 · 손만두·칼국수 · 영업 중', photos: ['/photos/stores/food-134-1.jpg', '/photos/stores/food-134-2.jpg'] },
-  { id: '136', name: '136호', x: 5893, line: '', vacant: true },
-  { id: '137', name: '137호', x: 6365, line: '', vacant: true },
-  { id: '138', name: 'CU', x: 6839, line: '138호 · 편의점 · 영업 중', photos: ['/photos/stores/shop-138-1.jpg'] },
-  { id: '139', name: '139호', x: 7334, line: '', vacant: true },
+  { id: '123', name: '메가커피', x: 191, line: '123호 · 카페 · 영업 중', photos: ['/photos/stores/shop-123-in-1.jpg'] },
+  { id: '124', name: '우지커피', x: 546, line: '124호 · 카페 · 영업 중', photos: ['/photos/stores/food-124-1.jpg', '/photos/stores/shop-124-1.jpg'] },
+  { id: '125', name: '본죽&비빔밥', x: 981, line: '125호 · 죽·비빔밥 · 영업 중', photos: ['/photos/stores/food-125-1.jpg', '/photos/stores/shop-125-in-1.jpg'] },
+  { id: '126', name: '126호', x: 1469, line: '', vacant: true },
+  { id: '127', name: '127호', x: 1946, line: '', vacant: true },
+  { id: '128', name: '128호', x: 2398, line: '', vacant: true },
+  { id: '129', name: '닭한상 오픈 준비 현장', x: 2865, line: '129호 · 닭한상(삼계탕·닭볶음탕) · 12월 말 오픈 예정 · 인테리어 공사 중', photos: ['/photos/rooms/129-3-1.jpg', '/photos/rooms/129-3-2.jpg', '/photos/rooms/129-3-3.jpg'], wide: true },
+  { id: 'parking', name: '주차장', x: 3702, line: '총 608대 주차 가능 (근린생활시설 포함) · 102·103동 사이 출입구', photos: ['/photos/street-07.jpg'] },
+  { id: '134', name: '장호덕 손만두', x: 4954, line: '134·135호 · 손만두·칼국수 · 영업 중', photos: ['/photos/stores/food-134-1.jpg', '/photos/stores/food-134-2.jpg'] },
+  { id: '136', name: '136호', x: 5750, line: '', vacant: true },
+  { id: '137', name: '137호', x: 6186, line: '', vacant: true },
+  { id: '138', name: 'CU', x: 6631, line: '138호 · 편의점 · 영업 중', photos: ['/photos/stores/shop-138-1.jpg'] },
+  { id: '139', name: '139호', x: 7109, line: '', vacant: true },
 ];
 // 139호는 CU에서 모퉁이를 돌아 있는 자리라, 거리 사진에 넓은 기둥을 두고 "모퉁이" 표시
-const CORNER_X = 7106;
+const CORNER_X = 6881;
 // 127호 유리에 붙인 "파리바게뜨 임차인 모집" 안내 (누르면 127호 상세로)
-const POSTER = { src: `${BASE}127-poster.jpg`, x: 2068, top: 175, size: 245 };
+const POSTER = { src: `${BASE}127-poster.jpg`, x: 1946, top: 175, size: 245 };
 
-// "Click!" 안내를 이미 본 기기인지 (브라우저 저장소를 못 쓰면 매번 보여 줌)
+// "Click!" 안내를 이번 방문에서 이미 눌렀는지 (sessionStorage: 탭을 닫거나 새로 들어오면 다시 보임)
 const HINT_KEY = 'sw-tag-clicked';
-const readHint = () => { try { return localStorage.getItem(HINT_KEY) === '1'; } catch { return false; } };
-const saveHint = () => { try { localStorage.setItem(HINT_KEY, '1'); } catch { /* 저장 못 해도 괜찮음 */ } };
+const readHint = () => { try { return sessionStorage.getItem(HINT_KEY) === '1'; } catch { return false; } };
+const saveHint = () => { try { sessionStorage.setItem(HINT_KEY, '1'); } catch { /* 저장 못 해도 괜찮음 */ } };
 
+const CARD_W = 380, CARD_W_WIDE = 460; // PC 사진 카드 너비 (휴대폰은 화면 너비)
 const RATE = 1.25; // 재생 속도 (걸음과 이동을 함께 빠르게)
 
 export default function StoreHero() {
@@ -73,12 +75,28 @@ export default function StoreHero() {
   const nextRef = useRef<HTMLButtonElement>(null);
   const wkRefs = useRef<(HTMLDivElement | null)[]>([]);
   const navRef = useRef<(d: 1 | -1) => void>(() => {});
+  // PC: 이름표를 누르면 그 가게가 화면 안에 오도록 하고, 화면 속 가로 위치(px)를 돌려줌
+  const focusRef = useRef<(x: number) => { sx: number; w: number; h: number } | null>(() => null);
+  const [cardPos, setCardPos] = useState<{ left: number; top: number; arrow: number } | null>(null);
   const pausedRef = useRef(false);
   const [open, setOpen] = useState<Shop | null>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
   const [clicked, setClicked] = useState(readHint);
 
   const [pi, setPi] = useState(0); // 가로 사진 카드: 지금 보는 사진 번호
   useEffect(() => { pausedRef.current = !!open; setPi(0); }, [open]);
+  // PC: 카드 바깥(이름표·가게 버튼 말고 다른 곳)을 누르면 닫기
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => {
+      if (window.innerWidth < 768) return;
+      const t = e.target as HTMLElement;
+      if (cardRef.current?.contains(t) || t.closest('.sw-tag,.sw-chip,.sw-poster')) return;
+      setOpen(null);
+    };
+    document.addEventListener('pointerdown', onDown);
+    return () => document.removeEventListener('pointerdown', onDown);
+  }, [open]);
 
   useEffect(() => {
     const scene = sceneRef.current, world = worldRef.current;
@@ -138,6 +156,13 @@ export default function StoreHero() {
       manualUntil = performance.now() + 8000;
       if (reduce || !visible) setCam(manual);
     };
+    focusRef.current = (x) => {
+      const sw = scene.clientWidth, sx0 = x * k - cam;
+      if (sx0 < 120 || sx0 > sw - 120) { // 화면 끝이나 밖이면 가게를 가운데로
+        manual = clamp(x * k - sw / 2); manualUntil = performance.now() + 8000; setCam(manual);
+      }
+      return { sx: x * k - cam, w: sw, h: scene.clientHeight };
+    };
     layout();
     setCam(0); // ‹ › 버튼 보이기/숨기기 처음 상태 (버튼 사용 가능 여부는 여기서만 바꿈)
 
@@ -180,14 +205,17 @@ export default function StoreHero() {
         }
         if (W[0].x > LOOP_END) reset();
       }
-      camera(W[0].x, now);
+      if (!pausedRef.current) camera(W[0].x, now); // 사진 카드가 열려 있으면 화면 고정
       // 말풍선이 화면 양 끝에서 잘리지 않도록 안쪽으로 밀기
       const sw = scene.clientWidth;
       for (const o of W) {
         if (!o.bub.classList.contains('on')) continue;
         const cx = o.x * k - cam, half = o.bub.offsetWidth / 2, pad = 10;
-        const shift = cx < 0 || cx > sw ? 0 : Math.min(0, sw - pad - (cx + half)) + Math.max(0, pad - (cx - half)); // 사람이 화면 안에 있을 때만
-        o.bub.style.marginLeft = `${shift}px`;
+        const shift = Math.min(0, sw - pad - (cx + half)) + Math.max(0, pad - (cx - half));
+        // 말풍선은 사람 머리 위에서 조금만 비켜나고, 많이 밀려야 하면(사람이 화면 끝에 가까우면) 자연스럽게 사라짐
+        const room = Math.min(48, half * 0.35);
+        o.bub.style.marginLeft = `${Math.max(-room, Math.min(room, shift))}px`;
+        o.bub.classList.toggle('sw-edge', Math.abs(shift) > room);
       }
       if (visible) raf = requestAnimationFrame(step);
     };
@@ -196,7 +224,7 @@ export default function StoreHero() {
       if (visible) { last = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(step); } else cancelAnimationFrame(raf);
     }, { threshold: 0.2 });
     io.observe(scene);
-    const onR = () => { layout(); for (const o of W) draw(o); snap = true; };
+    const onR = () => { layout(); for (const o of W) draw(o); snap = true; if (window.innerWidth >= 768) setOpen(null); };
     window.addEventListener('resize', onR);
     return () => { io.disconnect(); cancelAnimationFrame(raf); window.removeEventListener('resize', onR); };
   }, []);
@@ -209,8 +237,16 @@ export default function StoreHero() {
       return;
     }
     setOpen(s);
-    // PC: 사진 카드가 거리 장면 안에 뜨므로 장면이 화면에 다 보이게
-    if (window.innerWidth >= 768) sceneRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    // PC: 사진 카드를 누른 가게 이름표 바로 아래에 띄움 (휴대폰은 아래에서 올라오는 창 그대로)
+    if (window.innerWidth >= 768) {
+      const f = focusRef.current(s.x);
+      if (f) {
+        const cw = s.wide ? CARD_W_WIDE : CARD_W;
+        const left = Math.min(f.w - cw - 12, Math.max(12, f.sx - cw / 2));
+        setCardPos({ left, top: Math.round(f.h * 0.11) + 46, arrow: Math.min(cw - 24, Math.max(24, f.sx - left)) });
+      }
+      window.setTimeout(() => cardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 60);
+    } else setCardPos(null);
   };
 
   return (
@@ -222,6 +258,7 @@ export default function StoreHero() {
         <p className="sw-lead"><strong>439병상 종합병원 바로 앞,</strong><br />의료·주거 수요가 만나는 스트리트 상가</p>
       </div>
 
+      <div className="sw-stage">
       <div ref={sceneRef} className="sw-scene" role="img" aria-label="102동 1층 상가 거리 실제 사진 위로 병원 직원, 진료 온 가족, 강아지와 산책하는 부부가 걸어가는 장면">
         <div ref={worldRef} className="sw-world">
           <img className="sw-street" src={STREET.src} alt="" fetchPriority="high" />
@@ -247,8 +284,10 @@ export default function StoreHero() {
         </button>
         <span className="sw-ai">거리: 실제 사진 · 인물: 연출 이미지</span>
 
+      </div>
         {open && (
-          <div className={`sw-card ${open.wide ? 'sw-card-wide' : ''}`} role="dialog" aria-label={`${open.name} 사진`}>
+          <div ref={cardRef} className={`sw-card ${open.wide ? 'sw-card-wide' : ''}`} role="dialog" aria-label={`${open.name} 사진`}
+            style={cardPos ? ({ left: `${cardPos.left}px`, top: `${cardPos.top}px`, ['--ar' as string]: `${cardPos.arrow}px` } as CSSProperties) : undefined}>
             <button type="button" className="sw-x" aria-label="닫기" onClick={() => setOpen(null)}>×</button>
             {open.wide && open.photos ? (
               <div className="sw-slide">
@@ -315,6 +354,7 @@ const CSS = `
 .sw-wk::after{content:"";position:absolute;left:12%;right:12%;bottom:-1.5%;height:5%;border-radius:50%;background:radial-gradient(ellipse at center,rgba(15,28,58,.28),rgba(15,28,58,0) 70%);z-index:-1}
 .sw-bub{position:absolute;left:50%;bottom:100%;transform:translate(-50%,6px);margin-bottom:6px;background:rgba(255,255,255,.96);border-radius:16px;padding:9px 15px;font-size:16px;font-weight:800;color:#0F1C3A;white-space:nowrap;box-shadow:0 8px 20px -10px rgba(15,28,58,.45);opacity:0;transition:opacity .35s,transform .35s;pointer-events:none}
 .sw-bub.on{opacity:1;transform:translate(-50%,0)}
+.sw-bub.on.sw-edge{opacity:0}
 .sw-far .sw-bub{margin-bottom:44px}
 .sw-ai{position:absolute;right:16px;bottom:10px;z-index:4;font-size:11px;font-weight:700;color:#71717A;background:rgba(255,255,255,.85);padding:4px 8px;border-radius:6px}
 .sw-tag{position:absolute;top:11%;z-index:3;transform:translateX(-50%);border:0;border-radius:999px;background:rgba(15,28,58,.86);color:#fff;font-family:inherit;font-size:13px;font-weight:800;padding:7px 12px;cursor:pointer;white-space:nowrap;box-shadow:0 6px 16px -8px rgba(15,28,58,.6)}
@@ -344,11 +384,13 @@ const CSS = `
 .sw-cta{display:inline-flex;align-items:center;gap:12px;color:#D24A0E;font-size:17px;font-weight:800;text-decoration:none}
 .sw-ic{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:#1C1C1E;color:#fff;transition:transform .25s ease}
 .sw-cta:hover .sw-ic{transform:rotate(-45deg)}
-.sw-card{position:absolute;left:16px;top:16px;z-index:6;width:320px;background:#fff;border-radius:12px;padding:12px;box-shadow:0 20px 40px -16px rgba(15,28,58,.45)}
+.sw-stage{position:relative}
+.sw-card{position:absolute;left:16px;top:16px;z-index:20;width:380px;background:#fff;border-radius:12px;padding:12px;box-shadow:0 24px 48px -16px rgba(15,28,58,.5);scroll-margin-bottom:24px}
+.sw-card::before{content:"";position:absolute;top:-7px;left:var(--ar,40px);width:14px;height:14px;margin-left:-7px;background:#fff;transform:rotate(45deg);border-radius:2px}
 .sw-ph{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .sw-ph img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;filter:saturate(.9) contrast(1.03) sepia(.07)}
 .sw-ph img:only-child{grid-column:1 / -1;aspect-ratio:4/3}
-.sw-card-wide{width:360px;top:10px}
+.sw-card-wide{width:460px}
 .sw-slide{position:relative;border-radius:8px;overflow:hidden;background:#E7E5E4}
 .sw-slide img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;filter:saturate(.9) contrast(1.03) sepia(.07)}
 .sw-sl{position:absolute;top:50%;width:36px;height:36px;margin-top:-18px;border:0;border-radius:50%;background:rgba(255,255,255,.92);color:#0F1C3A;font-size:22px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18)}
@@ -373,7 +415,8 @@ const CSS = `
   .sw-chip-row::-webkit-scrollbar{display:none}
   .sw-chip{font-size:14px;padding:8px 14px}
   .sw-act{flex-direction:column;align-items:flex-start;gap:14px;margin-top:16px}
-  .sw-card,.sw-card-wide{position:fixed;left:0;right:0;top:auto;bottom:0;width:auto;z-index:61;border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+  .sw-card,.sw-card-wide{position:fixed;left:0 !important;right:0;top:auto !important;bottom:0;width:auto;z-index:61;border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+  .sw-card::before{display:none}
   .sw-dim{display:block;position:fixed;inset:0;z-index:60;border:0;background:rgba(15,28,58,.45)}
 }
 @media (prefers-reduced-motion:reduce){.sw-hint::before{animation:none;opacity:1}.sw-nav,.sw-ic{transition:none}}

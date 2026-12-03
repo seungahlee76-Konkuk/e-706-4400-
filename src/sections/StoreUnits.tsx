@@ -700,7 +700,7 @@ const CSS = `
 .su-v .su-rn{font-size:12px;letter-spacing:-.5px}.su-v .su-tn{font-size:9.5px}.su-v .su-ts{display:none}
 .su-v .su-hosp-t strong{font-size:14px}.su-v .su-hosp-t span{font-size:10.5px}.su-v .su-gate{font-size:11px}.su-v .su-walklb{font-size:11px}.su-v .su-car{font-size:10px}.su-v .su-park span{font-size:11px;padding:2px 8px}
 .su-lg{display:inline-block;width:14px;height:14px;border-radius:3px}
-.su-free.su-pick{z-index:2;background:#FF671D;color:#fff;box-shadow:0 0 0 3px #fff,0 0 0 5px #FF671D}
+.su-free.su-pick{z-index:2;background:#FF671D;color:#fff;border-radius:6px;box-shadow:inset 0 0 0 3px #fff,0 6px 14px -6px rgba(255,103,29,.65)} /* 붙어 있는 호실도 칸마다 흰 테두리로 끊어 보이게 */
 .su-pick .su-ts{color:#fff}
 .su-opt{box-sizing:border-box;border:1.5px solid #E4E4E7;border-radius:10px;background:#fff;overflow:hidden;transition:border-color .15s,box-shadow .15s}
 .su-opt.su-on{border-color:#FF671D;box-shadow:0 10px 24px -16px rgba(255,103,29,.7)}
