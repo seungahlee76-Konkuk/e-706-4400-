@@ -4,6 +4,7 @@ import { Menu, X, ChevronRight, PenLine } from 'lucide-react';
 import { cn } from '@/src/lib/utils';
 import { PROJECT_INFO } from '../../constants';
 import { Link, useIsChooserView, usePath } from '../../lib/router';
+import BgmButton from '../ui/BgmButton';
 
 export default function Navbar() {
   const path = usePath();
@@ -126,6 +127,7 @@ export default function Navbar() {
             </div>
           )}
           <div className={cn("h-7 w-px transition-colors", showSolidNav ? "bg-gray-200" : "bg-white/25")} />
+          <BgmButton />
           <a
             href="tel:031-293-1073"
             className="flex flex-col leading-tight group whitespace-nowrap"
@@ -150,19 +152,21 @@ export default function Navbar() {
           </Link>
         </div>
 
-        {/* Mobile Toggle */}
-        {navItems.length > 0 && (
-          <button
-            className="md:hidden"
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          >
-            {isMobileMenuOpen ? (
-              <X className={showSolidNav ? 'text-gray-900' : 'text-white'} />
-            ) : (
-              <Menu className={showSolidNav ? 'text-gray-900' : 'text-white'} />
-            )}
-          </button>
-        )}
+        {/* Mobile: 음악 버튼 + 메뉴 */}
+        <div className="md:hidden flex items-center gap-3">
+          <BgmButton />
+          {navItems.length > 0 && (
+            <button
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            >
+              {isMobileMenuOpen ? (
+                <X className={showSolidNav ? 'text-gray-900' : 'text-white'} />
+              ) : (
+                <Menu className={showSolidNav ? 'text-gray-900' : 'text-white'} />
+              )}
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Mobile Menu Overlay */}
