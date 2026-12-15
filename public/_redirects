@@ -14,10 +14,10 @@ https://elife-gosaek84.com/store        https://elife-gosaek.com/store       301
 https://elife-gosaek84.com/store/*      https://elife-gosaek.com/store/:splat 301!
 
 # 오피스텔 주소의 페이지 (내용은 기존 오피스텔 페이지를 그대로 보여 줌)
-https://elife-gosaek84.com/          /officetel/index.html           200!
-https://elife-gosaek84.com/units     /officetel/units/index.html     200!
-https://elife-gosaek84.com/overview  /officetel/overview/index.html  200!
-https://elife-gosaek84.com/people    /officetel/people/index.html    200!
+https://elife-gosaek84.com/          /officetel.html                 200!
+https://elife-gosaek84.com/units     /officetel/units.html           200!
+https://elife-gosaek84.com/overview  /officetel/overview.html        200!
+https://elife-gosaek84.com/people    /officetel/people.html          200!
 
 # 오피스텔 주소용 검색엔진·AI 파일
 https://elife-gosaek84.com/sitemap.xml  /sitemap-84.xml  200!

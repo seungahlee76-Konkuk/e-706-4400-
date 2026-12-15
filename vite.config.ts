@@ -98,10 +98,12 @@ function staticPrerenderPlugin(): Plugin {
 
         html = html.replace('<div id="root"></div>', `<div id="root">${route.prerenderHtml.trim()}</div>`);
 
+        // 페이지 파일은 'store.html'처럼 만들기 ('store/index.html'로 만들면 Netlify가 /store → /store/ 로 301 이동시킴.
+        // .html 파일이면 /store 주소 그대로 열려서 canonical·사이트맵 주소(/store)와 맞음)
         const outFile =
           route.path === '/'
             ? indexHtmlPath
-            : path.join(distDir, route.path.replace(/^\/+/, ''), 'index.html');
+            : path.join(distDir, `${route.path.replace(/^\/+/, '')}.html`);
 
         fs.mkdirSync(path.dirname(outFile), {recursive: true});
         fs.writeFileSync(outFile, html, 'utf-8');

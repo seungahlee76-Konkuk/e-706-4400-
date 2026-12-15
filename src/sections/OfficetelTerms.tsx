@@ -10,7 +10,7 @@ import { useMemo, useState } from 'react';
      101동 84A는 북(북동)향, 101동 84B는 남향, 코너 84C는 남서·남동이라 '남향'으로 묶음. 현장 확인 필요. */
 
 const AS_OF = '2026년 12월 기준';
-const BADGES = ['시행사 보유분 특별 조건', '입주율 85% 이상'];
+const BADGES = ['시행사 보유분 한정', '입주율 85% 이상'];
 
 // 계약금과 중도금은 한 단계로 묶어 합계로 보여 줌 (30일 안에 4,000만 원)
 const TERMS = [
@@ -19,6 +19,11 @@ const TERMS = [
 ];
 
 const LOAN = '대출 60~70% 상담 가능 · 금리 4.5~5%';
+// 문의하면 알려 드리는 것
+const GETS = ['세대별 분양가', '내 자금에 맞춘 실투자금', '계약 혜택'];
+// 문자 문의: 휴대폰 문자 창이 열리고 고른 조건이 미리 적혀 있음 (상담 신청 폼은 그대로 Formspree로)
+const SMS_TO = '01033708602';
+const smsHref = (text: string) => `sms:${SMS_TO}?&body=${encodeURIComponent(text)}`;
 
 const PLAN = { src: '/photos/officetel/siteplan.jpg', w: 1009, h: 712 };
 // 배치도에서 단지 부분만 크게 보여 줌 (그림 기준 px). 휴대폰에서도 라인을 누르기 쉽게
@@ -64,7 +69,7 @@ const LINES: { dong: number; line: number; x: number; y: number; type: Type; fac
   { dong: 103, line: 7, x: 552, y: 500, type: '84A', face: '남향' },
 ];
 
-// 남은 세대: '동-라인' → 남은 층 (시행사 보유분 목록 2026-12-15 기준 39세대. 호수 끝 두 자리 = 라인, 앞자리 = 층)
+// 남은 세대: '동-라인' → 남은 층 (시행사 보유분 목록 2026-12-15 기준 38세대, 103동 1107호 판매로 제외. 호수 끝 두 자리 = 라인, 앞자리 = 층)
 const AVAIL: Record<string, number[]> = {
   '101-1': [7, 14],
   '101-3': [8],
@@ -88,7 +93,7 @@ const AVAIL: Record<string, number[]> = {
   '103-4': [3, 4, 10, 11],
   '103-5': [9, 11],
   '103-6': [10],
-  '103-7': [8, 9, 11, 14],
+  '103-7': [8, 9, 14],
 };
 
 const FLOORS = [
@@ -150,6 +155,9 @@ export default function OfficetelTerms() {
 
   const chosenFloors = units.map((u) => u.floor).filter((n) => sel.includes(n));
   const note = chosenFloors.length ? `관심 ${type}·${face} ${chosenFloors.join('·')}층` : '';
+  const smsText = `[e편한세상 시티 고색 오피스텔] ${
+    chosenFloors.length ? `${type}·${face} ${chosenFloors.join('·')}층 세대` : [type, floor, face].filter(Boolean).length ? `${[type, floor, face].filter(Boolean).join('·')} 세대` : '84㎡ 3룸'
+  } 혜택과 상담 받고 싶어요.`;
 
   const chips = <T extends string>(items: { v: T; t: string; c?: string }[], cur: T | '', set: (x: T | '') => void, track: string) => (
     <div className="ot-chips">
@@ -236,10 +244,13 @@ export default function OfficetelTerms() {
                     );
                   })}
                 </div>
-                <button type="button" className="ot-ask" onClick={() => toForm(note)}
-                  data-track="officetel_consult" data-track-id={`units:${sel.length}`}>
-                  {sel.length ? '고른 세대로 상담 예약 →' : '이 조건으로 상담 예약 →'}
-                </button>
+                <div className="ot-acts">
+                  <a className="ot-sms" href={smsHref(smsText)} data-track="officetel_sms" data-track-id={`units:${sel.length}`}>문자로 바로 문의</a>
+                  <button type="button" className="ot-ask" onClick={() => toForm(note)}
+                    data-track="officetel_consult" data-track-id={`units:${sel.length}`}>
+                    {sel.length ? '고른 세대로 상담 예약 →' : '이 조건으로 상담 예약 →'}
+                  </button>
+                </div>
               </div>
             ) : (
               <div className="ot-card ot-empty">{left ? '고른 세대가 여기 나와요' : '비슷한 조건의 세대를 상담 때 찾아 드려요'}</div>
@@ -250,8 +261,17 @@ export default function OfficetelTerms() {
 
         <div className="ot-foot">
           <p className="ot-note">
-            {picked ? <><b>{picked}</b> 세대, 혜택과 함께 안내해 드려요</> : '혜택은 세대마다 달라요. 상담 때 바로 알려 드릴게요'}
+            {picked ? <><b>{picked}</b> 세대, 문의하시면 바로 알려 드려요</> : '문의하시면 바로 알려 드려요'}
           </p>
+          {/* 문의하면 받는 것 3가지 (금액은 홈페이지에 쓰지 않고 상담 때 세대별로) */}
+          <ul className="ot-gets">
+            {GETS.map((g) => (
+              <li key={g}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>
+                {g}
+              </li>
+            ))}
+          </ul>
           <div className="ot-btns">
             <a href="tel:031-293-1073" data-track-area="officetel_terms" className="ot-call" aria-label="방문 예약 전화 031)293-1073">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z" /></svg>
@@ -262,6 +282,10 @@ export default function OfficetelTerms() {
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg>
               상담 예약 남기기
             </button>
+            <a className="ot-form ot-sms-foot" href={smsHref(smsText)} data-track="officetel_sms" data-track-id="foot">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z" /></svg>
+              문자로 문의하기
+            </a>
           </div>
         </div>
       </div>
@@ -321,12 +345,18 @@ const CSS = `
 .ot-u:hover{border-color:#FF671D}
 .ot-u.on{background:#FF671D;border-color:#FF671D;color:#fff}
 .ot-u:focus-visible{outline:3px solid #0F1C3A;outline-offset:2px}
-.ot-ask{margin-left:auto;border:0;background:none;font-family:inherit;font-size:14px;font-weight:800;color:#0F1C3A;cursor:pointer;padding:4px 0;text-decoration:underline;text-underline-offset:4px}
+.ot-acts{display:flex;align-items:center;gap:16px;margin-left:auto}
+.ot-sms{display:none;font-size:14px;font-weight:800;color:#D24A0E;text-decoration:underline;text-underline-offset:4px}
+.ot-sms-foot{display:none}
+.ot-ask{border:0;background:none;font-family:inherit;font-size:14px;font-weight:800;color:#0F1C3A;cursor:pointer;padding:4px 0;text-decoration:underline;text-underline-offset:4px}
 .ot-cap{margin:0;font-size:12px;color:#A8A29E}
 
 .ot-foot{display:flex;flex-direction:column;align-items:center;gap:18px;margin-top:40px;text-align:center}
 .ot-note{margin:0;font-size:16px;color:#3F3F46}
 .ot-note b{color:#0F1C3A;font-weight:800}
+.ot-gets{list-style:none;margin:-4px 0 4px;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px}
+.ot-gets li{display:inline-flex;align-items:center;gap:6px;font-size:16px;font-weight:800;color:#0F1C3A}
+.ot-gets svg{color:#FF671D}
 .ot-btns{display:flex;flex-direction:column;align-items:center;gap:10px}
 .ot-call{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-width:360px;padding:16px 28px;border-radius:999px;background:#FF671D;color:#fff;text-decoration:none;box-shadow:0 10px 20px -12px rgba(232,90,18,.8)}
 .ot-call span{font-size:14px;font-weight:700}
@@ -353,6 +383,13 @@ const CSS = `
   .ot-btns{align-items:stretch}
   .ot-call{min-width:0}
   .ot-form{align-self:center}
+  /* 문자 문의는 휴대폰에서만 (PC는 문자 앱이 없어서) */
+  .ot-sms{display:inline}
+  .ot-sms-foot{display:inline-flex}
+  .ot-btns{flex-direction:column}
+  .ot-gets{flex-direction:column;align-items:flex-start;gap:8px;margin:0 0 4px}
+  .ot-note{text-align:left}
+  .ot-acts{width:100%;justify-content:space-between}
 }
 @media (prefers-reduced-motion:reduce){.ot-dot.on{animation:none}.ot-chip{transition:none}}
 `;
