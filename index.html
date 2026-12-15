@@ -2,6 +2,10 @@
 <html lang="ko">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      // 주소 끝의 "/"를 지워 /store 와 /store/ 가 GA에서 한 페이지로 잡히게 함 (화면 변화 없음)
+      (function () { var p = location.pathname; if (p.length > 1 && p.slice(-1) === '/') history.replaceState(null, '', p.replace(/\/+$/, '') + location.search + location.hash); })();
+    </script>
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-E52C926HJG"></script>
     <script>

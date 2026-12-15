@@ -334,6 +334,8 @@ export default function Chooser() {
           <Link
             key={panel.id}
             to={panel.to}
+            data-track="chooser"
+            data-track-id={panel.id}
             aria-label={panel.ariaLabel}
             className={`chooser-panel chooser-panel--${panel.id}`}
           >

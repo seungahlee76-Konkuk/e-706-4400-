@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 /* ───────── 입점 캘린더 (/store #calendar) ─────────
    내용을 바꿀 때는 아래 MONTH, NEWS, OPEN 데이터만 고치면 됩니다.
@@ -57,7 +57,7 @@ const FOCUS: Focus[] = [
   {
     id: '127', img: '/photos/rooms/127-focus.jpg', pos: '72% 50%', thumbPos: '100% 50%',
     title: '정문 동선, 파리바게뜨 임차인 모집',
-    lines: ['덕산병원 외래 하루 800명과 오피스텔 430세대가 지나는 정문 동선 자리입니다.', '프랜차이즈 베이커리 표준 매장 규모에 맞는 면적입니다.'],
+    lines: ['덕산병원 평일 외래 700여 명과 인근 오피스텔 1,236세대가 지나는 정문 동선 자리입니다.', '프랜차이즈 베이커리 표준 매장 규모에 맞는 면적입니다.'],
     meta: '전용 25.47평 · 1층 외부 노출 · 주차장 인접',
     logo: '/photos/brand/paris-baguette.jpg',
     notice: '※ 출점은 파리바게뜨 본사의 입지 심사와 점주·본사 간 가맹계약이 필요합니다.',
@@ -76,8 +76,23 @@ function openRoom(id: string) {
   window.dispatchEvent(new CustomEvent('store-open-room', { detail: { room: id } }));
 }
 
+// 바로가기 주소: /store?focus=127 처럼 들어오면 그 카드를 펼치고 그 위치로 내려감 (광고 연결용)
+function focusFromUrl(): string | null {
+  try {
+    const id = new URLSearchParams(window.location.search).get('focus');
+    return id && FOCUS.some((f) => f.id === id) ? id : null;
+  } catch { return null; }
+}
+
 function FocusCards() {
-  const [open, setOpen] = useState<string | null>(null); // 휴대폰: 펼친 카드
+  const [open, setOpen] = useState<string | null>(focusFromUrl); // 휴대폰: 펼친 카드
+  const [pick, setPick] = useState<string | null>(focusFromUrl); // 바로가기로 들어온 카드 (잠깐 주황 테두리)
+  useEffect(() => {
+    if (!pick) return;
+    const go = window.setTimeout(() => document.getElementById(`focus-${pick}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350);
+    const off = window.setTimeout(() => setPick(null), 4000);
+    return () => { window.clearTimeout(go); window.clearTimeout(off); };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const logoBadge = (f: Focus, big: boolean) => f.logo ? (
     <img src={f.logo} alt="파리바게뜨" loading="lazy"
       className={`absolute rounded-full object-cover ${big ? 'top-3 right-3 h-[52px] w-[52px]' : 'top-1 right-1 h-[30px] w-[30px]'}`}
@@ -90,7 +105,8 @@ function FocusCards() {
         {FOCUS.map((f) => {
           const on = open === f.id;
           return (
-            <article key={f.id} className="flex flex-col overflow-hidden rounded-[12px] border border-[#ECEBE8] bg-white sm:grid sm:grid-cols-[200px_minmax(0,1fr)] lg:flex lg:flex-col" style={{ boxShadow: '0 14px 34px -22px rgba(15,28,58,.35)' }}>
+            <article key={f.id} id={`focus-${f.id}`} className="flex scroll-mt-[96px] flex-col overflow-hidden rounded-[12px] border border-[#ECEBE8] bg-white sm:grid sm:grid-cols-[200px_minmax(0,1fr)] lg:flex lg:flex-col"
+              style={{ boxShadow: pick === f.id ? '0 0 0 3px #FF671D, 0 14px 34px -22px rgba(15,28,58,.35)' : '0 14px 34px -22px rgba(15,28,58,.35)', transition: 'box-shadow .6s' }}>
               {/* 태블릿·PC: 큰 사진 */}
               <div className="relative hidden sm:block lg:aspect-[16/10] lg:flex-none">
                 <img src={f.img} alt={`${f.id}호 외관`} loading="lazy" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: f.pos, filter: 'saturate(.9) sepia(.07)' }} />
@@ -99,7 +115,7 @@ function FocusCards() {
               </div>
 
               {/* 휴대폰: 작은 사진 + 제목 줄 (누르면 펼침) */}
-              <button type="button" aria-expanded={on} onClick={() => setOpen(on ? null : f.id)}
+              <button type="button" aria-expanded={on} data-track="focus_card" data-track-id={`${f.id}호`} onClick={() => setOpen(on ? null : f.id)}
                 className="flex w-full cursor-pointer items-center gap-3 border-0 bg-transparent p-3 text-left sm:hidden">
                 <span className="relative block h-[84px] w-[84px] flex-none overflow-hidden rounded-[8px]">
                   <img src={f.img} alt={`${f.id}호 외관`} loading="lazy" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: f.thumbPos ?? f.pos, filter: 'saturate(.9) sepia(.07)' }} />
@@ -122,7 +138,7 @@ function FocusCards() {
                 <p className="m-0 mt-1 text-[13px] font-bold text-[#52525B]">{f.meta}</p>
                 <p className="m-0 text-[13px] font-bold text-[#D24A0E]">임대조건 협의 가능</p>
                 <div className="mt-2 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap lg:mt-auto lg:pt-2">
-                  <button type="button" onClick={() => openRoom(f.id)} className="cursor-pointer rounded-[8px] border-0 bg-[#0F1C3A] px-4 py-[11px] text-[14px] font-bold text-white">호실 자세히 보기</button>
+                  <button type="button" data-track="focus_detail" data-track-id={`${f.id}호`} onClick={() => openRoom(f.id)} className="cursor-pointer rounded-[8px] border-0 bg-[#0F1C3A] px-4 py-[11px] text-[14px] font-bold text-white">호실 자세히 보기</button>
                   <a href="tel:031-293-1073" className="rounded-[8px] border border-[#D6D3D1] px-4 py-[10px] text-center text-[14px] font-bold text-[#0F1C3A] no-underline">031)293-1073</a>
                 </div>
                 {f.notice && <p className="m-0 mt-1 text-[12px] leading-[1.5] text-[#71717A] [word-break:keep-all]">{f.notice}</p>}
@@ -185,7 +201,7 @@ export default function StoreCalendar() {
           {/* 휴대폰 탭: 하나씩 보기 */}
           <div role="tablist" aria-label="입점 캘린더 보기" className="grid grid-cols-2 rounded-[10px] bg-[#ECEAE6] p-1 sm:hidden">
             {([['news', '입점 소식', NEWS.length], ['open', '모집 중인 자리', OPEN.length]] as ['news' | 'open', string, number][]).map(([k, label, n]) => (
-              <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
+              <button key={k} type="button" role="tab" aria-selected={tab === k} data-track="calendar_tab" data-track-id={label} onClick={() => setTab(k)}
                 className="h-12 cursor-pointer rounded-[8px] border-0 text-[16px] font-extrabold tracking-[-0.3px]"
                 style={{ background: tab === k ? '#FFFFFF' : 'transparent', color: tab === k ? (k === 'news' ? '#1F4E3D' : '#D24A0E') : '#71717A', boxShadow: tab === k ? '0 2px 8px -4px rgba(15,28,58,.35)' : 'none' }}>
                 {label} <span className="text-[13px] font-bold opacity-70">{n}</span>

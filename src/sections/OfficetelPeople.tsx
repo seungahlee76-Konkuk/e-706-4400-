@@ -72,7 +72,7 @@ export default function OfficetelPeople() {
           <ul className="ppl-cards">
             {PEOPLE.map((p) => (
               <li key={p.n}>
-                <button type="button" onClick={() => open(p.n)} aria-label={`${String(p.n).padStart(2, '0')} ${p.name} 자세히 보기`}>
+                <button type="button" data-track="officetel_story" data-track-id={p.name} onClick={() => open(p.n)} aria-label={`${String(p.n).padStart(2, '0')} ${p.name} 자세히 보기`}>
                   <span className="ppl-pic"><img src={p.pic} alt="" loading="lazy" /></span>
                   <span className="ppl-cap">
                     <em>{String(p.n).padStart(2, '0')}</em>
@@ -90,7 +90,7 @@ export default function OfficetelPeople() {
         <>
           <nav className="ppl-tabs" aria-label="누가 사나요 목록">
             {PEOPLE.map((p) => (
-              <button key={p.n} type="button" className={p.n === active ? 'on' : ''} onClick={() => open(p.n)}>
+              <button key={p.n} type="button" data-track="officetel_story" data-track-id={p.name} className={p.n === active ? 'on' : ''} onClick={() => open(p.n)}>
                 <em>{String(p.n).padStart(2, '0')}</em>{p.tab}
               </button>
             ))}
@@ -103,14 +103,14 @@ export default function OfficetelPeople() {
               <ol>
                 {PEOPLE.map((p) => (
                   <li key={p.n} className={p.n === active ? 'on' : ''}>
-                    <button type="button" onClick={() => open(p.n)}>
+                    <button type="button" data-track="officetel_story" data-track-id={p.name} onClick={() => open(p.n)}>
                       <em>{String(p.n).padStart(2, '0')}</em>{p.name}
                     </button>
                     {p.n === active && (
                       <ul>
                         {p.subs.map((s, k) => (
                           <li key={s}>
-                            <button type="button" className={k === cur ? 'cur' : ''} onClick={() => goSub(p.n, k)}>{s}</button>
+                            <button type="button" data-track="officetel_story_sub" data-track-id={`${p.name} · ${s}`} className={k === cur ? 'cur' : ''} onClick={() => goSub(p.n, k)}>{s}</button>
                           </li>
                         ))}
                       </ul>

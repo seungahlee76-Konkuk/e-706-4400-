@@ -2,6 +2,7 @@ import {StrictMode} from 'react';
 import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
+import { initClickTracking } from './lib/track';
 
 // Safely intercept and handle browser extension or MetaMask injection failures in sandboxed iframes
 if (typeof window !== 'undefined') {
@@ -41,6 +42,8 @@ if (typeof window !== 'undefined') {
     }
   }, true);
 }
+
+initClickTracking(); // 전화 클릭·이름표 클릭을 GA로
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

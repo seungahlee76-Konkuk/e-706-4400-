@@ -263,11 +263,11 @@ export default function StoreHero() {
         <div ref={worldRef} className="sw-world">
           <img className="sw-street" src={STREET.src} alt="" fetchPriority="high" />
           {SHOPS.filter((s) => s.x >= 0).map((s, i) => (
-            <button key={s.id} type="button" className={`sw-tag ${s.vacant ? 'sw-tag-v' : ''} ${clicked ? '' : 'sw-hint'}`} style={{ left: `${(s.x / STREET.w) * 100}%`, ['--d' as string]: `${(i % 3) * 0.4}s` }} onClick={() => pick(s)}>
+            <button key={s.id} type="button" data-track="hero_shop" data-track-id={s.name} className={`sw-tag ${s.vacant ? 'sw-tag-v' : ''} ${clicked ? '' : 'sw-hint'}`} style={{ left: `${(s.x / STREET.w) * 100}%`, ['--d' as string]: `${(i % 3) * 0.4}s` }} onClick={() => pick(s)}>
               {s.vacant ? `${s.id}호 입점 가능` : s.name}
             </button>
           ))}
-          <button type="button" className="sw-poster" aria-label="127호 파리바게뜨 임차인 모집 안내 보기" onClick={() => { const r = SHOPS.find((x) => x.id === '127'); if (r) pick(r); }}
+          <button type="button" data-track="hero_shop" data-track-id="127호 포스터" className="sw-poster" aria-label="127호 파리바게뜨 임차인 모집 안내 보기" onClick={() => { const r = SHOPS.find((x) => x.id === '127'); if (r) pick(r); }}
             style={{ left: `${(POSTER.x / STREET.w) * 100}%`, top: `${(POSTER.top / STREET.h) * 100}%`, width: `${(POSTER.size / STREET.w) * 100}%` }}>
             <img src={POSTER.src} alt="" />
           </button>
@@ -315,13 +315,13 @@ export default function StoreHero() {
       <div className="sw-in">
         <div className="sw-chip-row" aria-label="가게 이름을 누르면 사진을 볼 수 있어요">
           {SHOPS.map((s) => (
-            <button key={s.id} type="button" className={`sw-chip ${s.vacant ? 'sw-chip-v' : ''}`} onClick={() => pick(s)}>
+            <button key={s.id} type="button" data-track="hero_chip" data-track-id={s.name} className={`sw-chip ${s.vacant ? 'sw-chip-v' : ''}`} onClick={() => pick(s)}>
               {s.vacant ? `${s.id}호 입점 가능` : s.name}
             </button>
           ))}
         </div>
         <div className="sw-act">
-          <a href="tel:031-293-1073" className="sw-tel" aria-label="분양·임대 문의 전화 031)293-1073">
+          <a href="tel:031-293-1073" data-track-area="store_hero" className="sw-tel" aria-label="분양·임대 문의 전화 031)293-1073">
             <span className="sw-tel-l">분양·임대<br />문의</span>
             <span className="sw-num">031)293-1073</span>
           </a>

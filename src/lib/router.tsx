@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { fromUrl, toUrl } from './site';
 
 const listeners = new Set<() => void>();
 
@@ -22,9 +23,10 @@ export function normalizePath(rawPathname: string): string {
   return path;
 }
 
-function getCurrentPath(): string {
+// 사이트 안 주소 (오피스텔 주소 elife-gosaek84.com 의 '/units' → '/officetel/units')
+export function getCurrentPath(): string {
   if (typeof window === 'undefined') return '/';
-  return normalizePath(window.location.pathname || '/');
+  return fromUrl(normalizePath(window.location.pathname || '/'));
 }
 
 function getCurrentSearch(): string {
@@ -61,11 +63,20 @@ function scrollToHashTarget(hashId: string) {
 export function navigate(to: string, options?: { replace?: boolean }) {
   if (typeof window === 'undefined') return;
 
+  // 상가 ↔ 오피스텔은 주소가 달라서 페이지를 새로 엶
+  const target = toUrl(to);
+  if (target.external) {
+    window.location.href = target.href;
+    return;
+  }
+
   const [beforeHash, hashPart] = to.split('#');
-  const [rawPath, queryPart] = (beforeHash || '').split('?');
+  const [rawPath] = (beforeHash || '').split('?');
   const nextPath = rawPath ? normalizePath(rawPath) : getCurrentPath();
+  const [urlBeforeHash] = target.href.split('#');
+  const [urlPath, queryPart] = (urlBeforeHash || '').split('?');
   const fullUrl =
-    nextPath +
+    (urlPath ? normalizePath(urlPath) : normalizePath(window.location.pathname || '/')) +
     (queryPart ? `?${queryPart}` : '') +
     (hashPart ? `#${hashPart}` : '');
   const prevPath = getCurrentPath();
@@ -158,7 +169,7 @@ export function Link({ to, replace, onClick, children, ...rest }: LinkProps) {
   };
 
   return (
-    <a href={to} onClick={handleClick} {...rest}>
+    <a href={toUrl(to).href} onClick={handleClick} {...rest}>
       {children}
     </a>
   );

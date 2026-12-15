@@ -6,6 +6,7 @@ import { PROJECT_INFO } from '../../constants';
 import { navigate, useIsChooserView, usePath } from '../../lib/router';
 import { db, handleFirestoreError, OperationType } from '@/src/lib/firebase';
 import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { trackLead } from '../../lib/track';
 
 interface ContactFormData {
   name: string;
@@ -107,7 +108,7 @@ export default function StickyBottomForm() {
     if (target) {
       target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } else {
-      navigate('/store#consult-form');
+      navigate(path.startsWith('/officetel') ? '/officetel#contact' : '/store#consult-form'); // 오피스텔 주소에서는 오피스텔 상담 칸으로
     }
   };
 
@@ -151,6 +152,7 @@ export default function StickyBottomForm() {
         console.warn('Formspree webhook fallback failed:', err);
       }
 
+      trackLead('bottom_bar', cleanInterest); // GA: 상담 신청 완료
       alert('상담 신청이 완료되었습니다.');
       setSyncedInterest('');
       reset();
@@ -176,6 +178,7 @@ export default function StickyBottomForm() {
           initial={{ y: 150 }}
           animate={{ y: 0 }}
           exit={{ y: 150 }}
+          data-track-area="bottom_bar"
           className="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200/80 z-[50] shadow-[0_-5px_15px_-1px_rgba(0,0,0,0.08)] lg:shadow-[0_-10px_40px_rgba(0,0,0,0.1)] px-4 py-[6px] lg:py-0 lg:h-24 flex flex-row items-center lg:px-8 lg:gap-6"
         >
           {/* Mobile Bar (< 1024px): 1 row, ~60px height, 4:6 buttons */}

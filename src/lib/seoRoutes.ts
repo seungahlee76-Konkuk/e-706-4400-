@@ -1,4 +1,6 @@
 export const SITE_ORIGIN = 'https://elife-gosaek.com';
+// 오피스텔 전용 주소 (같은 사이트에 붙인 두 번째 주소). 자세한 설명: src/lib/site.ts
+export const OT_ORIGIN = 'https://elife-gosaek84.com';
 
 export interface BreadcrumbItem {
   name: string;
@@ -15,18 +17,30 @@ export interface RouteSeoMeta {
   prerenderHtml: string;
 }
 
-const COMMON_HEADER = `
+// 상가 주소(elife-gosaek.com)용 머리글
+const STORE_HEADER = `
 <header class="border-b border-gray-200 bg-white">
   <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-6 py-4">
-    <a href="/" class="text-lg font-extrabold tracking-tight text-[#0F1C3A]">e편한세상 시티 고색</a>
+    <a href="/store" class="text-lg font-extrabold tracking-tight text-[#0F1C3A]">e편한세상 시티 고색 1층 상가</a>
     <nav aria-label="주요 메뉴" class="flex flex-wrap gap-4 text-sm font-semibold text-gray-700">
       <a href="/store" class="hover:text-[#FF671D]">1층 상가</a>
       <a href="/store/location" class="hover:text-[#FF671D]">입지분석</a>
       <a href="/store/overview" class="hover:text-[#FF671D]">상가 사업개요</a>
-      <a href="/officetel" class="hover:text-[#FF671D]">오피스텔</a>
-      <a href="/officetel/units" class="hover:text-[#FF671D]">세대 안내</a>
-      <a href="/officetel/overview" class="hover:text-[#FF671D]">오피스텔 사업개요</a>
-      <a href="/officetel/people" class="hover:text-[#FF671D]">누가 사나요</a>
+      <a href="${OT_ORIGIN}/" class="hover:text-[#FF671D]">84㎡ 3룸 오피스텔</a>
+    </nav>
+  </div>
+</header>`;
+
+// 오피스텔 주소(elife-gosaek84.com)용 머리글
+const OT_HEADER = `
+<header class="border-b border-gray-200 bg-white">
+  <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-6 py-4">
+    <a href="/" class="text-lg font-extrabold tracking-tight text-[#0F1C3A]">e편한세상 시티 고색 오피스텔</a>
+    <nav aria-label="주요 메뉴" class="flex flex-wrap gap-4 text-sm font-semibold text-gray-700">
+      <a href="/units" class="hover:text-[#FF671D]">세대 안내</a>
+      <a href="/people" class="hover:text-[#FF671D]">누가 사나요</a>
+      <a href="/overview" class="hover:text-[#FF671D]">사업개요</a>
+      <a href="${SITE_ORIGIN}/store" class="hover:text-[#FF671D]">1층 상가</a>
     </nav>
   </div>
 </header>`;
@@ -56,8 +70,8 @@ const LOADING_SCREEN = `
 <div class="pre-ld" aria-hidden="true"><b>e편한세상<em>CITY</em></b><i></i><span>수원덕산병원 정문 앞 1층 상가·오피스텔</span></div>`;
 
 // 검색엔진용 요약 글은 그대로 두고, 방문자에게는 위 로딩 화면만 보이게 (요약 글은 투명)
-function wrapPage(innerHtml: string): string {
-  return `${LOADING_SCREEN}<div class="min-h-screen bg-[#F5F5F0] text-gray-900" style="opacity:0">${COMMON_HEADER}<main class="mx-auto max-w-5xl space-y-8 px-6 py-12">${innerHtml}</main>${COMMON_FOOTER}</div>`;
+function wrapPage(innerHtml: string, site: 'store' | 'ot' = 'store'): string {
+  return `${LOADING_SCREEN}<div class="min-h-screen bg-[#F5F5F0] text-gray-900" style="opacity:0">${site === 'ot' ? OT_HEADER : STORE_HEADER}<main class="mx-auto max-w-5xl space-y-8 px-6 py-12">${innerHtml}</main>${COMMON_FOOTER}</div>`;
 }
 
 export const ROUTE_META: Record<string, RouteSeoMeta> = {
@@ -84,7 +98,7 @@ export const ROUTE_META: Record<string, RouteSeoMeta> = {
           <div class="rounded-xl border border-gray-200 bg-white p-6 space-y-3">
             <h2 class="text-xl font-bold text-[#0F1C3A]">84타입 3룸 오피스텔 (430세대)</h2>
             <p class="text-sm text-gray-700">전 세대 전용 84㎡ 방 3개·욕실 2개 아파트 국민평형 크기. 시스템에어컨 4대·빌트인 김치냉장고 기본 제공, 청약 시 주택 수 미포함.</p>
-            <p><a href="/officetel" class="font-bold text-[#FF671D] underline">84타입 오피스텔 자세히 보기 →</a></p>
+            <p><a href="${OT_ORIGIN}/" class="font-bold text-[#FF671D] underline">84타입 오피스텔 자세히 보기 (elife-gosaek84.com) →</a></p>
           </div>
         </section>
       </article>
@@ -93,7 +107,7 @@ export const ROUTE_META: Record<string, RouteSeoMeta> = {
 
   '/store': {
     path: '/store',
-    title: 'e편한세상 시티 고색 근린생활시설 | 덕산병원 앞 1층 상가 분양·임대',
+    title: 'e편한세상 시티 고색(이편한세상) 1층 상가 | 수원덕산병원 앞 상가 임대·분양',
     description:
       '바로 입점 가능한 9개 호실 상업시설 분양&임대 문의 환영합니다',
     canonical: `${SITE_ORIGIN}/store`,
@@ -217,20 +231,30 @@ export const ROUTE_META: Record<string, RouteSeoMeta> = {
 
   '/officetel': {
     path: '/officetel',
-    title: '84타입 3룸 오피스텔 | e편한세상 시티 고색',
+    title: '수원 고색동 84㎡ 3룸 오피스텔(아파텔) | e편한세상 시티 고색',
     description:
-      'e편한세상 시티 고색 전용 84㎡ 3룸 오피스텔 430세대 안내. 방 3개·욕실 2개 아파트 국민평형 크기, 시스템에어컨 4대·빌트인 김치냉장고 기본 제공, 수원덕산병원·수원델타플렉스·삼성전자 통근 입지를 만나보세요.',
-    canonical: `${SITE_ORIGIN}/officetel`,
-    image: `${SITE_ORIGIN}/thumb.png`,
+      'e편한세상 시티 고색(이편한세상) 전용 84㎡ 3룸 오피스텔 430세대 안내. 월세·전세·매매 문의 시 단지 매물을 다루는 부동산을 연결해 드립니다. 방 3개·욕실 2개 아파트 국민평형 크기, 시스템에어컨 4대·빌트인 김치냉장고 기본 제공, 수원덕산병원·수원델타플렉스·삼성전자 통근 입지를 만나보세요.',
+    canonical: `${OT_ORIGIN}/`,
+    image: `${OT_ORIGIN}/thumb.png`,
     breadcrumbs: [
-      { name: '홈', item: `${SITE_ORIGIN}/` },
-      { name: '84타입 3룸 오피스텔', item: `${SITE_ORIGIN}/officetel` },
+      { name: '84타입 3룸 오피스텔', item: `${OT_ORIGIN}/` },
     ],
     prerenderHtml: wrapPage(`
       <article class="space-y-6">
         <h1 class="text-3xl font-extrabold tracking-tight text-[#0F1C3A]">e편한세상 시티 고색 전용 84㎡ 3룸 오피스텔</h1>
         <p class="text-base leading-relaxed text-gray-700">
           총 430세대 전 세대가 전용 84㎡(약 25.5평, 방 3개·욕실 2개·거실·주방)로 설계된 주거용 오피스텔입니다. 시스템에어컨 4대와 빌트인 김치냉장고가 기본 제공되며, 아파트 청약 시 주택 수에 포함되지 않습니다.
+        </p>
+        <section class="rounded-xl border border-gray-200 bg-white p-6 space-y-3">
+          <h2 class="text-xl font-bold text-[#0F1C3A]">계약 조건 (2026년 12월 기준)</h2>
+          <ol class="list-decimal space-y-1.5 pl-5 text-sm text-gray-700">
+            <li>계약 후 30일 안에 4,000만 원 (계약금 3,000만 원 + 중도금 1,000만 원)</li>
+            <li>계약금 후 3개월 안에 잔금</li>
+          </ol>
+          <p class="text-sm text-gray-700">시행사 보유분 특별 조건(혜택은 세대마다 달라 상담 시 안내) · 입주율 85% 이상 · 대출 60~70% 상담 가능(금리 4.5~5%). 층(2~14층)·향(동·서·남·북)·옵션(냉장고·식기세척기·인덕션·중문 포함 세대)이 세대마다 다르며, 실투자금은 031-293-1073 방문 예약 상담 시 세대별로 계산해 드립니다.</p>
+        </section>
+        <p class="text-base leading-relaxed text-gray-700">
+          월세·전세·매매를 찾으시면 031-293-1073으로 문의해 주세요. 단지 매물을 다루는 부동산을 연결해 드립니다.
         </p>
         <section class="rounded-xl border border-gray-200 bg-white p-6 space-y-3">
           <h2 class="text-xl font-bold text-[#0F1C3A]">입지 및 주요 거주 수요</h2>
@@ -240,13 +264,13 @@ export const ROUTE_META: Record<string, RouteSeoMeta> = {
             <li>신혼부부 · 아파트 국민평형 크기 3룸 실거주 수요</li>
           </ul>
           <div class="flex flex-wrap gap-4 pt-2 text-sm font-bold text-[#FF671D]">
-            <a href="/officetel/units" class="underline">84A·B·C·D 세대 안내 보기 →</a>
-            <a href="/officetel/people" class="underline">누가 사나요 보기 →</a>
-            <a href="/officetel/overview" class="underline">사업개요 보기 →</a>
+            <a href="/units" class="underline">84A·B·C·D 세대 안내 보기 →</a>
+            <a href="/people" class="underline">누가 사나요 보기 →</a>
+            <a href="/overview" class="underline">사업개요 보기 →</a>
           </div>
         </section>
       </article>
-    `),
+    `, 'ot'),
   },
 
   '/officetel/units': {
@@ -254,12 +278,11 @@ export const ROUTE_META: Record<string, RouteSeoMeta> = {
     title: '세대 안내 | 84㎡ 3룸 오피스텔 · e편한세상 시티 고색',
     description:
       '84A(302세대)·84B(89세대)·84C(26세대)·84D(13세대) 타입별 평면도와 면적, 방 3개·욕실 2개 실사진, 시스템에어컨 4대·김치냉장고 기본 옵션 및 지하 1층 커뮤니티(피트니스·스크린골프·라운지카페·개인오피스)를 확인하세요.',
-    canonical: `${SITE_ORIGIN}/officetel/units`,
-    image: `${SITE_ORIGIN}/thumb.png`,
+    canonical: `${OT_ORIGIN}/units`,
+    image: `${OT_ORIGIN}/thumb.png`,
     breadcrumbs: [
-      { name: '홈', item: `${SITE_ORIGIN}/` },
-      { name: '오피스텔', item: `${SITE_ORIGIN}/officetel` },
-      { name: '세대 안내', item: `${SITE_ORIGIN}/officetel/units` },
+      { name: '오피스텔', item: `${OT_ORIGIN}/` },
+      { name: '세대 안내', item: `${OT_ORIGIN}/units` },
     ],
     prerenderHtml: wrapPage(`
       <article class="space-y-6">
@@ -283,7 +306,7 @@ export const ROUTE_META: Record<string, RouteSeoMeta> = {
           </p>
         </section>
       </article>
-    `),
+    `, 'ot'),
   },
 
   '/officetel/overview': {
@@ -291,12 +314,11 @@ export const ROUTE_META: Record<string, RouteSeoMeta> = {
     title: '사업개요 | e편한세상 시티 고색 오피스텔',
     description:
       'e편한세상 시티 고색 오피스텔 사업개요. 수원시 권선구 고색동 894-125번지, 지하 4층~지상 14층 3개 동 430세대(84A·84B·84C·84D), 주차 608대, DL이앤씨 시공, 탑동 이노베이션밸리 인접 단지 정보를 확인하세요.',
-    canonical: `${SITE_ORIGIN}/officetel/overview`,
-    image: `${SITE_ORIGIN}/thumb.png`,
+    canonical: `${OT_ORIGIN}/overview`,
+    image: `${OT_ORIGIN}/thumb.png`,
     breadcrumbs: [
-      { name: '홈', item: `${SITE_ORIGIN}/` },
-      { name: '오피스텔', item: `${SITE_ORIGIN}/officetel` },
-      { name: '사업개요', item: `${SITE_ORIGIN}/officetel/overview` },
+      { name: '오피스텔', item: `${OT_ORIGIN}/` },
+      { name: '사업개요', item: `${OT_ORIGIN}/overview` },
     ],
     prerenderHtml: wrapPage(`
       <article class="space-y-6">
@@ -309,7 +331,7 @@ export const ROUTE_META: Record<string, RouteSeoMeta> = {
           <div class="grid grid-cols-3 gap-4 px-6 py-4"><dt class="font-bold text-[#0F1C3A]">시공사</dt><dd class="col-span-2 text-gray-700">DL이앤씨</dd></div>
         </dl>
       </article>
-    `),
+    `, 'ot'),
   },
 
   '/officetel/people': {
@@ -317,12 +339,11 @@ export const ROUTE_META: Record<string, RouteSeoMeta> = {
     title: '누가 사나요 | e편한세상 시티 고색 오피스텔',
     description:
       '수원델타플렉스 직장인, 수원덕산병원 의료진, 삼성전자 통근자, 신혼부부, 어르신·가족까지. 각 수요층의 실제 출퇴근·통원·육아·1층 상가 생활 동선으로 본 e편한세상 시티 고색 오피스텔 거주 가이드입니다.',
-    canonical: `${SITE_ORIGIN}/officetel/people`,
-    image: `${SITE_ORIGIN}/thumb.png`,
+    canonical: `${OT_ORIGIN}/people`,
+    image: `${OT_ORIGIN}/thumb.png`,
     breadcrumbs: [
-      { name: '홈', item: `${SITE_ORIGIN}/` },
-      { name: '오피스텔', item: `${SITE_ORIGIN}/officetel` },
-      { name: '누가 사나요', item: `${SITE_ORIGIN}/officetel/people` },
+      { name: '오피스텔', item: `${OT_ORIGIN}/` },
+      { name: '누가 사나요', item: `${OT_ORIGIN}/people` },
     ],
     prerenderHtml: wrapPage(`
       <article class="space-y-6">
@@ -353,7 +374,7 @@ export const ROUTE_META: Record<string, RouteSeoMeta> = {
           </div>
         </section>
       </article>
-    `),
+    `, 'ot'),
   },
 
   '/privacy': {

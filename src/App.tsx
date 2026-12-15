@@ -16,6 +16,7 @@ import OfficetelOverview from './sections/OfficetelOverview';
 import OfficetelPeople from './sections/OfficetelPeople';
 import OfficetelUnits from './sections/OfficetelUnits';
 import OfficetelHero from './sections/OfficetelHero';
+import OfficetelTerms from './sections/OfficetelTerms';
 import OfficetelQuick from './sections/OfficetelQuick';
 import PrivacyPolicy from './sections/PrivacyPolicy';
 import ContactForm from './sections/ContactForm';
@@ -23,7 +24,8 @@ import QuickMenu from './components/ui/QuickMenu';
 import SideSwitch from './components/ui/SideSwitch';
 import AdminDashboard from './components/ui/AdminDashboard';
 import StickyBottomForm from './components/ui/StickyBottomForm';
-import { navigate, normalizePath, useIsChooserView, usePath } from './lib/router';
+import { navigate, getCurrentPath, useIsChooserView, usePath } from './lib/router';
+import { isOtHost, isStoreHost } from './lib/site';
 import { ROUTE_META } from './lib/seoRoutes';
 
 const LEGACY_HASH_ROUTES: Record<string, string> = {
@@ -36,14 +38,17 @@ const LEGACY_HASH_ROUTES: Record<string, string> = {
 
 export default function App() {
   const path = usePath();
-  const isChooserView = useIsChooserView();
+  const isChooserQuery = useIsChooserView();
+  // 상가 주소와 오피스텔 주소에서는 고르는 화면 없이 바로 각자 첫 화면 (미리보기에서만 고르는 화면 유지)
+  const isSplitHost = isStoreHost() || isOtHost();
+  const isChooserView = !isSplitHost && (isChooserQuery || path === '/');
   const [isAdminOpen, setIsAdminOpen] = useState(false);
 
   // Redirect legacy hash URLs on "/" and fallback unknown non-root paths to "/store"
   useEffect(() => {
     const checkLegacyHash = () => {
       if (isChooserView) return false;
-      const normalized = normalizePath(window.location.pathname || '/');
+      const normalized = getCurrentPath();
       const currentHash = window.location.hash;
       if (normalized === '/' && currentHash && LEGACY_HASH_ROUTES[currentHash]) {
         navigate(LEGACY_HASH_ROUTES[currentHash], { replace: true });
@@ -52,15 +57,15 @@ export default function App() {
       return false;
     };
 
-    if (!checkLegacyHash() && !isChooserView && path !== '/' && !ROUTE_META[path]) {
-      navigate('/store', { replace: true });
+    if (!checkLegacyHash() && !isChooserView && (path === '/' ? isSplitHost : !ROUTE_META[path])) {
+      navigate(isOtHost() ? '/officetel' : '/store', { replace: true });
     }
 
     window.addEventListener('hashchange', checkLegacyHash);
     return () => {
       window.removeEventListener('hashchange', checkLegacyHash);
     };
-  }, [path, isChooserView]);
+  }, [path, isChooserView, isSplitHost]);
 
   // Update document.title, canonical, description, OpenGraph, and Twitter metadata per route
   useEffect(() => {
@@ -146,7 +151,7 @@ export default function App() {
   }, []);
 
   const renderPage = () => {
-    if (isChooserView || path === '/') {
+    if (isChooserView) {
       return (
         <div className="pt-[65px] md:pt-[72px]">
           <Chooser />
@@ -198,6 +203,7 @@ export default function App() {
       return (
         <div className="pt-[65px] md:pt-[72px]">
           <OfficetelHero />
+          <OfficetelTerms />
           <OfficetelQuick />
           <div className="h-2.5 md:h-px bg-[#ECEFF1] md:bg-gray-200 border-t border-b border-gray-200/50 md:border-b-0 w-full" />
           <ContactForm />
@@ -227,7 +233,7 @@ export default function App() {
     );
   };
 
-  const isHome = isChooserView || path === '/';
+  const isHome = isChooserView;
   const isPrivacy = !isHome && path === '/privacy';
 
   return (
@@ -243,7 +249,8 @@ export default function App() {
           setIsAdminOpen(true);
         }
       }} />
-      {!isHome && !isPrivacy && (
+      {/* 상가·오피스텔 주소를 나눈 뒤로 화면 옆 전환 버튼은 미리보기에서만 보임 (메뉴 안 '오피스텔 보기' 링크는 유지) */}
+      {!isSplitHost && !isHome && !isPrivacy && (
         path.startsWith('/officetel') ? (
           <SideSwitch to="/store" label="상가" side="left" onNavigate={navigate} />
         ) : (

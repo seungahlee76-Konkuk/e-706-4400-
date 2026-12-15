@@ -127,7 +127,7 @@ const SPOTS: Spot[] = [
   { ids: ['122'], title: '정문 앞 코너 약국', info: '122호 · 전용 44평 · 약국 자리', note: '임대차 계약 시 즉시 입점 가능',
     why: ['병원 정문에서 가장 가까운 호실 가운데 하나예요', '약국 중 유일하게 임차로 들어올 수 있는 자리예요'], crop: [0, 270, 430, 250] },
   { ids: ['117'], title: '병원 길 앞 1:1 레슨 자리', info: '117호 · 전용 16평 · 월 170만', note: '보증금 3,000만 · 부가세 별도 · 1:1 필라테스 등 예약제 업종 추천',
-    why: ['손님이 일부러 찾아오는 예약제 업종에 맞는 자리예요', '외래 하루 800명이 지나는 병원 앞 길에서 간판이 바로 보여요'], crop: [0, -40, 400, 320] },
+    why: ['손님이 일부러 찾아오는 예약제 업종에 맞는 자리예요', '평일 외래 700여 명이 지나는 병원 앞 길에서 간판이 바로 보여요'], crop: [0, -40, 400, 320] },
   { ids: ['132'], title: '중앙 정원 앞 소형칸', info: '132호 · 전용 13평 · 월 140만', note: '보증금 3,000만 · 부가세 별도',
     why: ['단지 중앙 정원에 붙어 있어 입주민이 오가는 길목이에요', '1인 미용실·교습소처럼 예약제로 운영하는 업종에 맞아요'], crop: [170, 70, 360, 240] },
   { ids: ['136', '137', '139'], title: 'CU 옆자리', info: '136·137·139호 · 전용 16~19평 · 월 240~250만', note: '보증금 5,000만 · 부가세 별도 · 136·137호는 합쳐서도 가능',
@@ -311,7 +311,7 @@ export default function StoreUnits() {
           const label = busy ? (r.id === '129' ? '닭한상' : roomName(r)) : off ? (r.mapName || '') : r.id === '122' ? (vertical ? '약국' : '약국 자리') : `${r.id}호`;
           return (
             <button
-              key={r.id} type="button" aria-pressed={isSel} aria-label={`${roomName(r)} ${t.text}`}
+              key={r.id} type="button" data-track="unit_map" data-track-id={`${r.id}호`} aria-pressed={isSel} aria-label={`${roomName(r)} ${t.text}`}
               onClick={() => {
                 if (vertical || mini) { openDetail(r.id); return; }
                 setSel(r.id); setPage(pageOf(r.id)); setPh(0);
@@ -365,8 +365,8 @@ export default function StoreUnits() {
         {p.why.map((w) => <li key={w} className="su-why">{w}</li>)}
       </ul>
       <div className="mt-[14px] grid grid-cols-2 gap-2 lg:max-w-[420px]">
-        <button type="button" onClick={() => openDetail(p.ids[0])} className="su-act su-act-1">자세히 보기</button>
-        <a href="tel:031-293-1073" className="su-act su-act-2">전화 문의</a>
+        <button type="button" data-track="spot_detail" data-track-id={p.title} onClick={() => openDetail(p.ids[0])} className="su-act su-act-1">자세히 보기</button>
+        <a href="tel:031-293-1073" data-track-area="units_spot" className="su-act su-act-2">전화 문의</a>
       </div>
     </div>
   );
@@ -400,7 +400,7 @@ export default function StoreUnits() {
             const on = mode === k;
             return (
               <button
-                key={k} type="button" role="tab" aria-selected={on}
+                key={k} type="button" role="tab" aria-selected={on} data-track="filter_mode" data-track-id={label}
                 onClick={() => applyFilter({ mode: k })}
                 className="su-tab -mb-px flex cursor-pointer flex-col items-center justify-center gap-1 border-0 bg-transparent px-2 pt-[14px] pb-4"
                 style={{ borderBottom: `3px solid ${on ? (k === 'sale' ? '#2FA69A' : '#1F4E3D') : 'transparent'}`, color: on ? '#0F1C3A' : '#A1A1AA' }}
@@ -428,7 +428,7 @@ export default function StoreUnits() {
                   const on = openSpot === i;
                   return (
                     <div key={p.ids[0]} id={`spot-${i}`} className={`su-opt scroll-mt-[84px] ${on ? 'su-on' : ''}`}>
-                      <button type="button" aria-expanded={on} onClick={() => toggleSpot(i)} className="su-opt-btn">
+                      <button type="button" aria-expanded={on} data-track="spot" data-track-id={p.title} onClick={() => toggleSpot(i)} className="su-opt-btn">
                         <span className="su-opt-t">{p.title}</span>
                         <span className="su-opt-n">{p.ids.join('·')}호</span>
                         <span aria-hidden="true" className="su-opt-c">›</span>
@@ -447,7 +447,7 @@ export default function StoreUnits() {
               <div className="hidden flex-col gap-4 lg:flex">
                 <div className="grid grid-cols-3 gap-[10px]">
                   {SPOTS.map((p, i) => (
-                    <button key={p.ids[0]} type="button" aria-pressed={spot === i} onClick={() => pickSpot(i)} className={`su-opt su-opt-pc ${spot === i ? 'su-on' : ''}`}>
+                    <button key={p.ids[0]} type="button" aria-pressed={spot === i} data-track="spot" data-track-id={p.title} onClick={() => pickSpot(i)} className={`su-opt su-opt-pc ${spot === i ? 'su-on' : ''}`}>
                       <span className="su-opt-t">{p.title}</span>
                       <span className="su-opt-n">{p.ids.join('·')}호</span>
                     </button>
@@ -487,7 +487,7 @@ export default function StoreUnits() {
                     const on = val === k;
                     return (
                       <button
-                        key={k} type="button" aria-pressed={on} onClick={(e) => { pick(k); e.currentTarget.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' }); }}
+                        key={k} type="button" aria-pressed={on} data-track={label === '평수' ? 'filter_size' : 'filter_use'} data-track-id={t} onClick={(e) => { pick(k); e.currentTarget.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' }); }}
                         className={`h-9 flex-none cursor-pointer rounded-[4px] border px-3 text-[13px] whitespace-nowrap sm:h-auto sm:min-h-10 sm:px-4 sm:text-[14px] ${on ? 'border-[#1C1C1E] bg-[#1C1C1E] font-bold text-white' : 'border-[#D4D4D8] bg-white text-[#1C1C1E]'}`}
                       >{t}</button>
                     );
@@ -529,7 +529,7 @@ export default function StoreUnits() {
             const [img, pos] = CARD_IMG[r.id] || ['/photos/hero-1.jpg', '50% 50%'];
             return (
               <a
-                key={id} href="#detail" aria-current={isSel} aria-label={`${roomName(r)} 자세히 보기`}
+                key={id} href="#detail" data-track="unit_card" data-track-id={`${r.id}호`} aria-current={isSel} aria-label={`${roomName(r)} 자세히 보기`}
                 onClick={(e) => { e.preventDefault(); openDetail(r.id); }}
                 className={`su-card flex flex-row gap-3 rounded-[6px] bg-white p-[10px] text-inherit no-underline sm:flex-col sm:gap-0 sm:px-3 sm:pt-3 sm:pb-4 ${hitCls(isHit)}`}
                 style={{
@@ -646,7 +646,7 @@ export default function StoreUnits() {
               <dt className="text-[#71717A]">임차 현황</dt><dd className="m-0">{cur.tenant}</dd>
               <dt className="text-[#71717A]">추천 업종</dt><dd className="m-0">{cur.useText}</dd>
             </dl>
-            <button type="button" onClick={ask} className="su-ask mt-1 inline-flex h-14 w-full cursor-pointer items-center justify-center gap-2 rounded-[6px] border-0 text-[16px] font-extrabold text-white">
+            <button type="button" data-track="unit_ask" data-track-id={`${cur.id}호`} onClick={ask} className="su-ask mt-1 inline-flex h-14 w-full cursor-pointer items-center justify-center gap-2 rounded-[6px] border-0 text-[16px] font-extrabold text-white">
               {roomName(cur)} 상담 신청하기
               <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
             </button>

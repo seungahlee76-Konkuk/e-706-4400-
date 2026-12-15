@@ -70,7 +70,7 @@ export default function OfficetelHero() {
             </p>
 
             <div className="oh-rise oh-act oh-act-d mt-[26px] flex flex-col items-start gap-4" style={{ animationDelay: d(0.28) }}>
-              <a href="tel:031-293-1073" className="oh-tel" aria-label="오피스텔 분양 문의 전화 031)293-1073">
+              <a href="tel:031-293-1073" data-track-area="officetel_hero" className="oh-tel" aria-label="오피스텔 분양 문의 전화 031)293-1073">
                 <span className="flex flex-col text-[11px] font-bold leading-[1.25] text-[#3F3F46]"><span>분양</span><span>문의</span></span>
                 <span className="oh-num">031)293-1073</span>
               </a>
@@ -88,7 +88,7 @@ export default function OfficetelHero() {
       {/* 휴대폰: 조감도 아래에 전화·버튼 (PC에서는 숨김) */}
       <div className="oh-act-m px-5 sm:px-10">
         <div className="oh-act flex flex-col items-start gap-4">
-          <a href="tel:031-293-1073" className="oh-tel" aria-label="오피스텔 분양 문의 전화 031)293-1073">
+          <a href="tel:031-293-1073" data-track-area="officetel_hero" className="oh-tel" aria-label="오피스텔 분양 문의 전화 031)293-1073">
             <span className="flex flex-col text-[11px] font-bold leading-[1.25] text-[#3F3F46]"><span>분양</span><span>문의</span></span>
             <span className="oh-num">031)293-1073</span>
           </a>

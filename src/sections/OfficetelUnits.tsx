@@ -111,7 +111,7 @@ export default function OfficetelUnits() {
           <ul className="unt-thumbs" role="tablist" aria-label="공간 선택">
             {ROOMS.map((r, i) => (
               <li key={r.name}>
-                <button type="button" role="tab" aria-selected={i === room} className={i === room ? 'on' : ''} onClick={() => setRoom(i)}>
+                <button type="button" role="tab" aria-selected={i === room} data-track="officetel_room" data-track-id={r.name} className={i === room ? 'on' : ''} onClick={() => setRoom(i)}>
                   <img src={U + r.src} alt="" loading="lazy" />
                   <span>{r.name}</span>
                 </button>
@@ -128,7 +128,7 @@ export default function OfficetelUnits() {
         </div>
         <div className="unt-tabs" role="tablist" aria-label="타입 선택">
           {TYPES.map((x, i) => (
-            <button key={x.t} type="button" role="tab" aria-selected={i === type} className={i === type ? 'on' : ''} onClick={() => setType(i)}>
+            <button key={x.t} type="button" role="tab" aria-selected={i === type} data-track="officetel_type" data-track-id={x.t} className={i === type ? 'on' : ''} onClick={() => setType(i)}>
               <i style={{ background: x.color }} aria-hidden="true" />{x.t}<small>{x.n}세대</small>
             </button>
           ))}

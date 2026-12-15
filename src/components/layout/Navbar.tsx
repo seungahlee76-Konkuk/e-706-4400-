@@ -4,6 +4,7 @@ import { Menu, X, ChevronRight, PenLine } from 'lucide-react';
 import { cn } from '@/src/lib/utils';
 import { PROJECT_INFO } from '../../constants';
 import { Link, useIsChooserView, usePath } from '../../lib/router';
+import { isOtHost, isStoreHost } from '../../lib/site';
 import BgmButton from '../ui/BgmButton';
 
 export default function Navbar() {
@@ -13,7 +14,8 @@ export default function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('');
 
-  const isHome = isChooserView || path === '/';
+  // 상가·오피스텔 주소에서는 고르는 화면이 없음 (App.tsx와 같은 기준)
+  const isHome = !(isStoreHost() || isOtHost()) && (isChooserView || path === '/');
   const isOfficetel = !isHome && path.startsWith('/officetel');
   const isStoreHome = !isHome && path === '/store';
 
@@ -142,6 +144,8 @@ export default function Navbar() {
           <div className={cn("h-7 w-px transition-colors", showSolidNav ? "bg-gray-200" : "bg-white/25")} />
           <Link
             to={contactHref}
+            data-track="cta_consult"
+            data-track-id="header"
             className={cn(
               "text-[14px] font-bold flex items-center gap-1.5 transition-colors hover:text-accent whitespace-nowrap",
               showSolidNav ? "text-gray-800" : "text-white"

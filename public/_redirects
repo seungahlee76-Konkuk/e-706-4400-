@@ -1,1 +1,33 @@
+# ───────── 주소 두 개, 사이트 하나 ─────────
+# 상가:     https://elife-gosaek.com     → 첫 화면은 /store
+# 오피스텔: https://elife-gosaek84.com   → 첫 화면이 바로 오피스텔 (주소창은 그대로, 내용만 오피스텔 페이지)
+# 위에서부터 먼저 맞는 규칙 하나만 적용됩니다. 맨 아래 /* 줄은 항상 마지막에 두세요.
+
+# 오피스텔 주소: www 는 www 없는 주소로
+http://www.elife-gosaek84.com/*   https://elife-gosaek84.com/:splat   301!
+https://www.elife-gosaek84.com/*  https://elife-gosaek84.com/:splat   301!
+
+# 오피스텔 주소에서 예전 모양(/officetel/...)이나 상가 주소로 들어오면 알맞은 곳으로
+https://elife-gosaek84.com/officetel    https://elife-gosaek84.com/          301!
+https://elife-gosaek84.com/officetel/*  https://elife-gosaek84.com/:splat    301!
+https://elife-gosaek84.com/store        https://elife-gosaek.com/store       301!
+https://elife-gosaek84.com/store/*      https://elife-gosaek.com/store/:splat 301!
+
+# 오피스텔 주소의 페이지 (내용은 기존 오피스텔 페이지를 그대로 보여 줌)
+https://elife-gosaek84.com/          /officetel/index.html           200!
+https://elife-gosaek84.com/units     /officetel/units/index.html     200!
+https://elife-gosaek84.com/overview  /officetel/overview/index.html  200!
+https://elife-gosaek84.com/people    /officetel/people/index.html    200!
+
+# 오피스텔 주소용 검색엔진·AI 파일
+https://elife-gosaek84.com/sitemap.xml  /sitemap-84.xml  200!
+https://elife-gosaek84.com/robots.txt   /robots-84.txt   200!
+https://elife-gosaek84.com/llms.txt     /llms-84.txt     200!
+
+# 상가 주소: 첫 화면은 상가, 예전 오피스텔 주소는 새 오피스텔 주소로 (페이지끼리 짝 맞춤)
+https://elife-gosaek.com/             https://elife-gosaek.com/store       301!
+https://elife-gosaek.com/officetel    https://elife-gosaek84.com/          301!
+https://elife-gosaek.com/officetel/*  https://elife-gosaek84.com/:splat    301!
+
+# 나머지는 사이트가 알아서 보여 줌 (기존 규칙)
 /*    /index.html   200

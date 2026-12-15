@@ -6,6 +6,8 @@ import { cn } from '@/src/lib/utils';
 import { PROJECT_INFO } from '../constants';
 import { db, handleFirestoreError, OperationType } from '@/src/lib/firebase';
 import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { trackLead } from '../lib/track';
+import { usePath } from '../lib/router';
 
 interface ContactFormData {
   name: string;
@@ -33,6 +35,8 @@ function findInterestValueForRoom(room: string): string | undefined {
 }
 
 export default function ContactForm() {
+  // 오피스텔 페이지(오피스텔 주소 포함)에서는 '상권' 대신 '단지'
+  const isOtPage = usePath().startsWith('/officetel');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [selectedTimes, setSelectedTimes] = useState<string[]>([]);
@@ -99,8 +103,32 @@ export default function ContactForm() {
     };
 
     window.addEventListener('store-ask', handleStoreAsk);
+
+    // 오피스텔 '남은 세대 찾기'에서 고른 세대를 메모 칸에 미리 적어 둠 (손님이 고치거나 지울 수 있음)
+    const applyNote = (note: string) => {
+      setCustomTime(note.slice(0, 60));
+      setTimeError('');
+    };
+    try {
+      const savedNote = sessionStorage.getItem('officetelAskNote');
+      if (savedNote) {
+        applyNote(savedNote);
+        sessionStorage.removeItem('officetelAskNote');
+      }
+    } catch {
+      /* 무시 */
+    }
+    const handleOfficetelAsk = (e: Event) => {
+      const note = (e as CustomEvent<{ note?: string }>).detail?.note;
+      if (note) {
+        applyNote(note);
+        try { sessionStorage.removeItem('officetelAskNote'); } catch { /* 무시 */ }
+      }
+    };
+    window.addEventListener('officetel-ask', handleOfficetelAsk);
     return () => {
       window.removeEventListener('store-ask', handleStoreAsk);
+      window.removeEventListener('officetel-ask', handleOfficetelAsk);
       if (flashTimerRef.current !== null) {
         window.clearTimeout(flashTimerRef.current);
       }
@@ -185,6 +213,7 @@ export default function ContactForm() {
         console.warn('Formspree webhook fallback failed:', err);
       }
 
+      trackLead('contact_section', cleanInterest); // GA: 상담 신청 완료
       setIsSuccess(true);
       setSelectedTimes([]);
       setCustomTime('');
@@ -234,7 +263,7 @@ export default function ContactForm() {
           <span className="text-accent font-bold tracking-[0.2em] text-[11px] uppercase">Consultation</span>
           <h2 className="text-2xl sm:text-4xl md:text-5xl font-black text-gray-900 mt-4 tracking-tight leading-tight break-keep">상담 신청 및 예약</h2>
           <p className="mt-4 text-gray-550 font-bold break-keep text-base max-w-lg mx-auto whitespace-pre-line leading-relaxed">
-            {"하단에 정보를 남겨 주시면,\n실시간 잔여 호실 현황과 함께\n이 상권을 직접 보고 판단하실 수 있게 안내해 드립니다."}
+            {`하단에 정보를 남겨 주시면,\n실시간 잔여 호실 현황과 함께\n${isOtPage ? '이 단지를' : '이 상권을'} 직접 보고 판단하실 수 있게 안내해 드립니다.`}
           </p>
           <div className="w-14 h-1 bg-accent mx-auto mt-4 md:mt-6 rounded-full" />
         </motion.div>
@@ -266,24 +295,24 @@ export default function ContactForm() {
             )}
           >
             {/* Elegant Warm Beige Info Panel */}
-            <div className="md:w-1/3 bg-[#EBEBE4] p-10 flex flex-col justify-between relative overflow-hidden border-b md:border-b-0 md:border-r border-gray-200/60">
+            <div className="md:w-1/3 bg-[#EFEDE6] p-8 md:p-10 flex flex-col justify-center md:items-center md:text-center relative overflow-hidden border-b md:border-b-0 md:border-r border-gray-200/60">
               <div className="mb-2 relative z-10">
                 <div className="space-y-8">
                   <div>
-                    <label className="text-[10px] text-gray-500 font-black tracking-widest uppercase mb-1.5 block">대표번호</label>
-                    <p className="text-lg sm:text-xl font-extrabold text-[#111111] tracking-tight">
+                    <label className="text-[12px] text-[#71717A] font-bold tracking-wide mb-2 block">대표번호</label>
+                    <p className="text-2xl md:text-[28px] font-extrabold text-[#0F1C3A] tracking-tight">
                       <a href="tel:031-293-1073" className="hover:text-accent hover:underline transition-colors">
                         {PROJECT_INFO.representativeNumber}
                       </a>
                     </p>
                   </div>
                   <div>
-                    <label className="text-[10px] text-gray-500 font-black tracking-widest uppercase mb-1.5 block">운영시간</label>
-                    <p className="text-base sm:text-lg font-bold text-stone-700 tracking-tight leading-snug">
+                    <label className="text-[12px] text-[#71717A] font-bold tracking-wide mb-2 block">운영시간</label>
+                    <p className="text-base sm:text-lg font-bold text-[#0F1C3A] tracking-tight leading-snug">
                       전화 상담 연중무휴
                       <span className="block mt-1">10:00 - 18:00</span>
                     </p>
-                    <p className="mt-2 text-xs text-gray-500 leading-relaxed font-medium break-keep">
+                    <p className="mt-3 text-[13px] text-[#71717A] leading-relaxed font-medium break-keep md:max-w-[220px] md:mx-auto">
                       홍보관 방문은 100% 사전 예약제예요. 전화나 상담 신청으로 날짜를 먼저 잡아 주세요.
                     </p>
                   </div>
@@ -292,10 +321,10 @@ export default function ContactForm() {
             </div>
  
             {/* Form Panel */}
-            <form onSubmit={handleSubmit(onSubmit, onInvalid)} className="md:w-2/3 p-10 space-y-6">
+            <form onSubmit={handleSubmit(onSubmit, onInvalid)} className="md:w-2/3 p-7 sm:p-10 md:p-12 space-y-6">
               <div className="grid sm:grid-cols-2 gap-6">
                 <div>
-                  <label className="block text-xs font-black text-gray-500 mb-2 uppercase tracking-wider">성함</label>
+                  <label className="block text-[14px] font-bold text-[#0F1C3A] mb-2">성함</label>
                   <input
                     {...register('name', {
                       required: '성함을 입력해주세요.',
@@ -303,15 +332,15 @@ export default function ContactForm() {
                     })}
                     maxLength={64}
                     className={cn(
-                      "w-full px-4 py-3 bg-slate-50/50 border rounded-xl text-gray-900 focus:outline-none focus:border-accent focus:bg-white transition-all font-semibold",
-                      errors.name ? 'border-red-500' : 'border-gray-200'
+                      "w-full h-[52px] px-4 bg-white border rounded-xl text-[15px] text-gray-900 placeholder:text-[#A8A29E] placeholder:font-medium focus:outline-none focus:border-[#FF671D] focus:ring-4 focus:ring-[#FF671D]/10 transition-all font-semibold",
+                      errors.name ? 'border-red-500' : 'border-[#D6D3D1]'
                     )}
                     placeholder="성함을 입력하세요"
                   />
                   {errors.name && <p className="mt-1 text-xs text-red-500">{errors.name.message}</p>}
                 </div>
                 <div>
-                  <label className="block text-xs font-black text-gray-500 mb-2 uppercase tracking-wider">연락처</label>
+                  <label className="block text-[14px] font-bold text-[#0F1C3A] mb-2">연락처</label>
                   <input
                     {...register('phone', { 
                       required: '연락처를 입력해주세요.',
@@ -320,8 +349,8 @@ export default function ContactForm() {
                     })}
                     maxLength={24}
                     className={cn(
-                      "w-full px-4 py-3 bg-slate-50/50 border rounded-xl text-gray-900 focus:outline-none focus:border-accent focus:bg-white transition-all font-semibold",
-                      errors.phone ? 'border-red-300' : 'border-gray-200'
+                      "w-full h-[52px] px-4 bg-white border rounded-xl text-[15px] text-gray-900 placeholder:text-[#A8A29E] placeholder:font-medium focus:outline-none focus:border-[#FF671D] focus:ring-4 focus:ring-[#FF671D]/10 transition-all font-semibold",
+                      errors.phone ? 'border-red-300' : 'border-[#D6D3D1]'
                     )}
                     placeholder="010-0000-0000"
                   />
@@ -330,7 +359,7 @@ export default function ContactForm() {
               </div>
  
               <div>
-                <label className="block text-xs font-black text-gray-500 mb-2 uppercase tracking-wider">
+                <label className="block text-[14px] font-bold text-[#0F1C3A] mb-2">
                   {PROJECT_INFO.interestLabel || '관심호실/품목'}
                 </label>
                 <div className="relative">
@@ -340,12 +369,12 @@ export default function ContactForm() {
                       onChange: () => setIsRoomAutoHighlighted(false),
                     })}
                     className={cn(
-                      "w-full px-4 py-3 bg-slate-50/50 border rounded-xl focus:outline-none focus:bg-white transition-all appearance-none font-semibold",
+                      "w-full h-[52px] pl-4 pr-11 bg-white border rounded-xl text-[15px] focus:outline-none focus:ring-4 focus:ring-[#FF671D]/10 transition-all appearance-none font-semibold cursor-pointer",
                       isRoomAutoHighlighted
                         ? "border-[#FF6F00] text-[#D24A0E] focus:border-[#FF6F00]"
                         : errors.interest
                           ? "border-red-500 text-gray-900 focus:border-accent"
-                          : "border-gray-200 text-gray-900 focus:border-accent"
+                          : "border-[#D6D3D1] text-gray-900 focus:border-[#FF671D]"
                     )}
                   >
                     <option value="">항목을 선택하세요</option>
@@ -383,12 +412,14 @@ export default function ContactForm() {
                       ));
                     })()}
                   </select>
+                  {/* 고르는 칸이라는 걸 알 수 있게 ∨ 표시 */}
+                  <svg className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[#71717A]" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
                 </div>
                 {errors.interest && <p className="mt-1 text-xs text-red-500">{errors.interest.message}</p>}
               </div>
 
               <div>
-                <label className="block text-xs font-black text-gray-500 mb-2 uppercase tracking-wider">
+                <label className="block text-[14px] font-bold text-[#0F1C3A] mb-2">
                   연락·방문 희망 시간
                 </label>
                 <div className="flex flex-wrap gap-2 mb-3">
@@ -400,10 +431,10 @@ export default function ContactForm() {
                         type="button"
                         onClick={() => toggleTimeOption(option)}
                         className={cn(
-                          "h-10 px-4 rounded-full text-xs sm:text-sm font-semibold border transition-colors cursor-pointer",
+                          "h-10 px-4 rounded-full text-[13px] sm:text-sm font-bold border transition-colors cursor-pointer",
                           isSelected
                             ? "bg-deepgreen text-white border-deepgreen"
-                            : "bg-white text-gray-700 border-gray-200 hover:border-gray-300"
+                            : "bg-white text-[#3F3F46] border-[#D6D3D1] hover:border-[#0F1C3A]"
                         )}
                       >
                         {option}
@@ -423,8 +454,8 @@ export default function ContactForm() {
                     }
                   }}
                   className={cn(
-                    "w-full px-4 py-3 bg-slate-50/50 border rounded-xl text-gray-900 focus:outline-none focus:border-accent focus:bg-white transition-all font-semibold text-sm",
-                    timeError ? 'border-red-500' : 'border-gray-200'
+                    "w-full h-[52px] px-4 bg-white border rounded-xl text-gray-900 placeholder:text-[#A8A29E] placeholder:font-medium focus:outline-none focus:border-[#FF671D] focus:ring-4 focus:ring-[#FF671D]/10 transition-all font-semibold text-sm",
+                    timeError ? 'border-red-500' : 'border-[#D6D3D1]'
                   )}
                   placeholder="구체적인 날짜·시간이 있으면 적어 주세요 (예: 토요일 11시 홍보관 방문)"
                 />
@@ -436,9 +467,9 @@ export default function ContactForm() {
                   <input
                     type="checkbox"
                     {...register('privacy', { required: '개인정보 이용약관에 동의해주세요.' })}
-                    className="mt-1 w-4 h-4 rounded border-gray-300 text-accent focus:ring-accent filter accent-accent focus:outline-none cursor-pointer"
+                    className="mt-0.5 w-[18px] h-[18px] rounded border-gray-300 text-accent focus:ring-accent filter accent-accent focus:outline-none cursor-pointer"
                   />
-                  <span className="text-xs text-gray-500 group-hover:text-gray-750 transition-colors font-semibold">
+                  <span className="text-[13px] text-[#3F3F46] group-hover:text-[#0F1C3A] transition-colors font-semibold">
                     개인정보 수집 및 이용 동의 (필수)
                   </span>
                 </label>
@@ -448,8 +479,8 @@ export default function ContactForm() {
               <button
                 disabled={isSubmitting}
                 className={cn(
-                  "w-full py-4 bg-[#0d1825] text-white font-extrabold rounded-xl shadow-lg transition-all flex items-center justify-center gap-2",
-                  isSubmitting ? "opacity-70 cursor-not-allowed" : "hover:bg-[#152335] hover:scale-[1.01] active:scale-95 shadow-primary/10"
+                  "w-full h-14 bg-[#FF671D] text-white text-[17px] font-extrabold rounded-xl shadow-[0_12px_24px_-12px_rgba(232,90,18,0.8)] transition-all flex items-center justify-center gap-2",
+                  isSubmitting ? "opacity-70 cursor-not-allowed" : "hover:bg-[#E85A12] active:scale-[0.99]"
                 )}
               >
                 {isSubmitting ? (

@@ -4,10 +4,13 @@ import { VolumeX } from 'lucide-react';
 /* 배경음악 켜기·끄기 버튼
    - 브라우저 정책상 소리 있는 자동재생은 방문자가 화면을 한 번 누르거나 키를 누른 뒤에 시작됩니다.
    - 켜지면 10초 동안 버튼이 반짝이고 "음악 끄기" 안내가 보입니다.
-   - 끄면 이 기기에서는 다음 방문 때도 꺼진 상태로 유지됩니다. */
+   - 끄면 이 기기에서는 다음 방문 때도 꺼진 상태로 유지됩니다.
+   - 놀라지 않게 아주 작게 시작해 10초쯤에 걸쳐 천천히 커집니다.
+     (아이폰은 사이트에서 음량을 못 바꿔서, 음악 파일 자체에도 앞 6초 서서히 커지는 효과를 넣었습니다) */
 
-const SRC = '/audio/bgm.mp3';
-const VOLUME = 0.25;
+const SRC = '/audio/elife-bgm.mp3';
+const VOLUME = 0.2;     // 최종 음량
+const SOFT = 0.04;      // 시작 음량 (아주 작게)
 const KEY_OFF = 'bgm-off';
 const HINT_MS = 10000;
 
@@ -66,7 +69,7 @@ function play() {
   a.play()
     .then(() => {
       removeKick();
-      fadeTo(VOLUME, 1500);
+      fadeTo(SOFT, 1500, () => fadeTo(VOLUME, 9000)); // 작게 시작 → 천천히 커짐
       if (!hinted) {
         hinted = true;
         emit({ hint: true });
@@ -150,6 +153,8 @@ export default function BgmButton() {
     <button
       type="button"
       onClick={toggle}
+      data-track="bgm"
+      data-track-id={active ? 'off' : 'on'}
       aria-pressed={active}
       aria-label={active ? '배경음악 끄기' : '배경음악 켜기'}
       title={active ? '배경음악 끄기' : '배경음악 켜기'}
