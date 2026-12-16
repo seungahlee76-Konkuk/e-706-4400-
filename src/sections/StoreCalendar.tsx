@@ -33,27 +33,23 @@ const NEWS: Row[] = [
 
 // 오른쪽 카드: 모집 중인 자리
 const OPEN: Row[] = [
-  { unit: '122호', tag: 'focus',  title: '약국 임차인 모집',              sub: '40평대 · 정문 앞 코너 · 계약 즉시 입점 가능' },
   { unit: '127호', tag: 'focus',  title: '파리바게뜨 임차인 모집',        sub: '25평 · 정문 동선 · 주차장 인접' },
-  { unit: '118호', tag: 'focus',  title: '갈비탕·냉면 · 브런치',          sub: '30평대 · 병원 통행로 인접' },
+  { unit: '139호', tag: 'focus',  title: '호프 · 이자카야',               sub: '10평대 · 103동 코너 · 두 면 통유리' },
+  { unit: '126호', tag: 'focus',  title: '음식점',                        sub: '20평대 · 먹거리 라인 · 127호 옆' },
+  { unit: '118호', tag: 'open',   title: '갈비탕·냉면 · 브런치',          sub: '30평대 · 병원 통행로 인접' },
+  { unit: '122호', tag: 'open',   title: '약국 · 상담 문의',              sub: '40평대 · 정문 앞 코너' },
   { unit: '117호', tag: 'open',   title: '1:1 프라이빗 필라테스',         sub: '15평 · 병원 통행로 변' },
-  { unit: '126호', tag: 'open',   title: '음식점 · 사무실',              sub: '20평대 · 주차장 인접' },
+  { unit: '128호', tag: 'open',   title: '쌀국수 · 한 그릇 식사',         sub: '10평대 · 외부 노출 · 주차장 인접' },
   { unit: '129호', tag: 'income', title: '분양 모집 중 · 임차인 확정 호실', sub: '10평대 · 닭한상 입점' },
   { unit: '136호', tag: 'open',   title: '호프집',                        sub: '10평대 · 137호와 합쳐 운영 가능' },
   { unit: '137호', tag: 'open',   title: '호프집 · 애견미용',             sub: '10평대 · CU 옆' },
-  { unit: '139호', tag: 'open',   title: '호프 · 이자카야',               sub: '10평대 · 103동 코너 저녁 상권' },
 ];
 
 // 맨 위 "집중 모집" 카드 3장
 // logo: 사진 오른쪽 위에 붙는 브랜드 로고 / notice: 카드 맨 아래 작은 안내 한 줄
 type Focus = { id: string; img: string; pos?: string; thumbPos?: string; title: string; lines: string[]; meta: string; logo?: string; notice?: string };
+// 122호(약국)·118호(약국 라인)는 약국 판결이 나올 때까지 집중모집에서 내림. 호실 목록에는 그대로
 const FOCUS: Focus[] = [
-  {
-    id: '122', img: '/photos/rooms/122-focus.jpg', pos: '70% 50%', thumbPos: '100% 50%',
-    title: '덕산병원 정문 앞 코너, 약국 임차인 모집',
-    lines: ['병원 정문에서 나오면 바로 보이는 코너 자리입니다.', '임대차 계약 체결 시 즉시 인도되어, 희망하시는 일정에 맞춰 입점하실 수 있습니다.'],
-    meta: '전용 44.25평 · 1층 코너 · 임대·분양 모두 가능',
-  },
   {
     id: '127', img: '/photos/rooms/127-focus.jpg', pos: '72% 50%', thumbPos: '100% 50%',
     title: '정문 동선, 파리바게뜨 임차인 모집',
@@ -63,13 +59,19 @@ const FOCUS: Focus[] = [
     notice: '※ 출점은 파리바게뜨 본사의 입지 심사와 점주·본사 간 가맹계약이 필요합니다.',
   },
   {
-    id: '118', img: '/photos/rooms/118-focus.jpg', pos: '65% 50%', thumbPos: '62% 50%',
-    title: '약국 라인 옆, 병원 통행로 음식점 임차인 모집',
-    lines: ['병원 통행로 정면이라 외래 환자·보호자·직원이 매일 지나가는 첫 자리입니다.', '전용 36평으로 홀 좌석을 넉넉히 둘 수 있어 갈비탕·냉면, 브런치 레스토랑에 맞습니다.'],
-    meta: '전용 36.35평 · 1층 · 병원 통행로 인접',
+    id: '139', img: '/photos/rooms/139-focus.jpg', pos: '50% 50%', thumbPos: '60% 50%',
+    title: '103동 코너, 호프·이자카야 임차인 모집',
+    lines: ['두 면이 통유리인 코너 자리라 저녁에 불을 켜면 멀리서도 잘 보입니다.', '편의점 옆, 103동 주민이 오가는 길목이라 퇴근 후 저녁 손님을 받기 좋습니다.'],
+    meta: '전용 15.91평 · 1층 코너 · 단독 운영',
+  },
+  {
+    id: '126', img: '/photos/rooms/126-focus.jpg', pos: '50% 50%', thumbPos: '50% 50%',
+    title: '메인 먹거리 라인, 음식점 임차인 모집',
+    lines: ['본죽&비빔밥과 127호 베이커리 자리 사이, 1층 먹거리 라인 한가운데 자리입니다.', '뒤쪽으로 넓어지는 구조라 주방을 넉넉히 둘 수 있어 식사 메뉴 매장에 맞습니다.'],
+    meta: '전용 23.44평 · 1층 외부 노출 · 후면 확장형',
   },
 ];
-const FOCUS_NOTE = '(2026년 11월 기준)';
+const FOCUS_NOTE = '(2026년 12월 기준)';
 
 function openRoom(id: string) {
   // 호실 섹션(StoreUnits)이 이 이벤트를 받아 해당 호실 상세를 엽니다.
