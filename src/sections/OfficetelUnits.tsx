@@ -156,7 +156,7 @@ export default function OfficetelUnits() {
         <p className="unt-note">평면도는 이해를 돕기 위한 그림으로 실제와 다를 수 있습니다. "붙박이장 별매"는 선택 품목입니다.<span className="unt-mo"> 평면도를 누르면 크게 볼 수 있어요.</span></p>
 
         {/* ── 4. 커뮤니티 ── */}
-        <div className="unt-hd">
+        <div id="community" className="unt-hd scroll-mt-[88px]">
           <p className="unt-eb">COMMUNITY</p>
           <h3 className="unt-st">지하 1층 커뮤니티</h3>
         </div>
