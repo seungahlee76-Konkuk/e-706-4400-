@@ -26,7 +26,7 @@ const SPRITES: Record<Who, Sprite> = {"nurse":{"walk":{"n":31,"cols":12,"rows":3
 type Plan = { who: Who; dir: 1 | -1; x0: number; far: boolean; stops: { x: number; say: string }[]; pass: { from: number; to: number; say: string }[] };
 // 맨 위(간호사)를 화면이 따라갑니다. 어머니와 딸은 같은 그림으로 두 번 나옵니다 (본죽 앞 / 장호덕 앞). 강아지 부부는 137호 앞.
 const PLAN: Plan[] = [
-  { who: 'nurse', dir: 1, x0: -160, far: false, stops: [{ x: 158, say: '따뜻한 아메리카노☕️' }], pass: [{ from: 466, to: 686, say: '겨울엔 라떼 한잔🤎' }, { from: 1806, to: 2156, say: '🗽여기 파바 생기면 매일 올 텐데 🥖' }, { from: 2688, to: 3038, say: '🍗 닭한상 12월 말 오픈이래' }, { from: 5585, to: 5885, say: '맥주 한 잔 생각나네🍺' }, { from: 6570, to: 6853, say: 'CU 들렀다가 한 잔 하러 가자🍻' }] },
+  { who: 'nurse', dir: 1, x0: -160, far: false, stops: [{ x: 158, say: '따뜻한 아메리카노☕️' }], pass: [{ from: 466, to: 686, say: '겨울엔 라떼 한잔🤎' }, { from: 1806, to: 2156, say: '🗽여기 파바 생기면 매일 올 텐데 🥖' }, { from: 2688, to: 3038, say: '🍗 닭한상 12월 21일 오픈이래!' }, { from: 5585, to: 5885, say: '맥주 한 잔 생각나네🍺' }, { from: 6570, to: 6853, say: 'CU 들렀다가 한 잔 하러 가자🍻' }] },
   { who: 'md', dir: -1, x0: 1835, far: true, stops: [{ x: 949, say: '🥣 죽은 역시 본죽이지' }], pass: [{ from: 949, to: 1231, say: '🥣 죽은 역시 본죽이지' }] }, // 125호 오른쪽 끝부터 말풍선
   // 거리 사진 오른쪽 바깥에서 출발해, 간호사가 장호덕 근처에 올 때 맞춰 장호덕 앞에서 멈춤
   { who: 'md', dir: -1, x0: 7932, far: true, stops: [{ x: 4658, say: '장호덕 새우김치만두 맛집이야🥟' }], pass: [{ from: 4658, to: 5529, say: '장호덕 새우김치만두 맛집이야🥟' }] }, // 135호부터 말풍선
@@ -47,7 +47,7 @@ const SHOPS: Shop[] = [
   { id: '126', name: '126호', x: 1469, line: '', vacant: true },
   { id: '127', name: '127호', x: 1946, line: '', vacant: true },
   { id: '128', name: '128호', x: 2398, line: '', vacant: true },
-  { id: '129', name: '닭한상 오픈 준비 현장', x: 2865, line: '129호 · 닭한상(삼계탕·닭볶음탕) · 12월 말 오픈 예정 · 인테리어 공사 중', photos: ['/photos/rooms/129-3-1.jpg', '/photos/rooms/129-3-2.jpg', '/photos/rooms/129-3-3.jpg'], wide: true },
+  { id: '129', name: '닭한상 오픈 준비 현장', x: 2865, line: '129호 · 닭한상(삼계탕·닭볶음탕) · 12월 21일(월) 오픈 예정', photos: ['/photos/rooms/129-3-1.jpg', '/photos/rooms/129-3-2.jpg', '/photos/rooms/129-3-3.jpg'], wide: true },
   { id: 'parking', name: '주차장', x: 3702, line: '총 608대 주차 가능 (근린생활시설 포함) · 102·103동 사이 출입구', photos: ['/photos/street-07.jpg'] },
   { id: '134', name: '장호덕 손만두', x: 4954, line: '134·135호 · 손만두·칼국수 · 영업 중', photos: ['/photos/stores/food-134-1.jpg', '/photos/stores/food-134-2.jpg'] },
   { id: '136', name: '136호', x: 5750, line: '', vacant: true },
@@ -57,8 +57,16 @@ const SHOPS: Shop[] = [
 ];
 // 139호는 CU에서 모퉁이를 돌아 있는 자리라, 거리 사진에 넓은 기둥을 두고 "모퉁이" 표시
 const CORNER_X = 6881;
-// 127호 유리에 붙인 "파리바게뜨 임차인 모집" 안내 (누르면 127호 상세로)
-const POSTER = { src: `${BASE}127-poster.jpg`, x: 1946, top: 175, size: 245 };
+// 출입문에 건 임차인 모집 배너 (실물 190×60cm, 누르면 그 호실 상세로)
+// x: 출입문 가운데, floor: 그 문 바닥선, w: 문 폭에 맞춘 배너 폭 (거리 사진 픽셀)
+const BANNER_RATIO = 60 / 190;
+const BANNER_SCALE = 1.2; // 실물보다 조금 크게 (글씨가 읽히도록). 휴대폰은 CSS에서 한 번 더 키움
+const BANNERS = [
+  { id: '127', src: `${BASE}banner-127.jpg`, x: 1946, floor: 560, w: 222, label: '127호 파리바게뜨 입점 환영 배너' },
+  { id: '136', src: `${BASE}banner-136.jpg`, x: 5765, floor: 543, w: 236, label: '136호 동물병원 개원 환영 배너' },
+  { id: '137', src: `${BASE}banner-137.jpg`, x: 6205, floor: 543, w: 236, label: '137호 애견미용실 입점 환영 배너' },
+  { id: '139', src: `${BASE}banner-139.jpg`, x: 7106, floor: 548, w: 240, label: '139호 주점 입점 환영 배너' },
+];
 
 // "Click!" 안내를 이번 방문에서 이미 눌렀는지 (sessionStorage: 탭을 닫거나 새로 들어오면 다시 보임)
 const HINT_KEY = 'sw-tag-clicked';
@@ -267,10 +275,16 @@ export default function StoreHero() {
               {s.vacant ? `${s.id}호 입점 가능` : s.name}
             </button>
           ))}
-          <button type="button" data-track="hero_shop" data-track-id="127호 포스터" className="sw-poster" aria-label="127호 파리바게뜨 임차인 모집 안내 보기" onClick={() => { const r = SHOPS.find((x) => x.id === '127'); if (r) pick(r); }}
-            style={{ left: `${(POSTER.x / STREET.w) * 100}%`, top: `${(POSTER.top / STREET.h) * 100}%`, width: `${(POSTER.size / STREET.w) * 100}%` }}>
-            <img src={POSTER.src} alt="" />
-          </button>
+          {BANNERS.map((bn) => {
+            const w = bn.w * BANNER_SCALE; const h = w * BANNER_RATIO;
+            return (
+              <button key={bn.id} type="button" data-track="hero_shop" data-track-id={`${bn.id}호 배너`} className="sw-poster" aria-label={`${bn.label} 보기`}
+                onClick={() => { const r = SHOPS.find((x) => x.id === bn.id); if (r) pick(r); }}
+                style={{ left: `${(bn.x / STREET.w) * 100}%`, top: `${((bn.floor - 170 - h / 2) / STREET.h) * 100}%`, width: `${(w / STREET.w) * 100}%`, aspectRatio: '190 / 60' }}>
+                <img src={bn.src} alt="" />
+              </button>
+            );
+          })}
           <span className="sw-corner" style={{ left: `${(CORNER_X / STREET.w) * 100}%` }} aria-hidden="true">모퉁이</span>
           {PLAN.map((p, i) => (
             <div key={i} ref={(el) => { wkRefs.current[i] = el; }} className="sw-wk"><span className="sw-bub" /></div>
@@ -363,7 +377,7 @@ const CSS = `
 /* 처음 오신 분께: 이름표 위에 "Click!" 글씨가 반짝임 */
 .sw-hint::before{content:"Click!";position:absolute;left:50%;bottom:calc(100% + 3px);transform:translateX(-50%);color:#FF671D;font-size:14px;font-weight:900;font-style:italic;letter-spacing:.3px;white-space:nowrap;text-shadow:0 0 6px #fff,0 0 2px #fff,0 1px 2px rgba(15,28,58,.35);animation:swTwinkle 1.1s ease-in-out infinite;animation-delay:var(--d,0s);pointer-events:none}
 @keyframes swTwinkle{0%,100%{opacity:.35;transform:translateX(-50%) scale(.92)}50%{opacity:1;transform:translateX(-50%) scale(1.08);text-shadow:0 0 10px #fff,0 0 4px #FFD7BF,0 1px 2px rgba(15,28,58,.35)}}
-.sw-poster{position:absolute;z-index:1;transform:translateX(-50%);aspect-ratio:1/1;padding:0;border:0;background:none;cursor:pointer;box-shadow:0 10px 24px -10px rgba(0,0,0,.55)}
+.sw-poster{position:absolute;z-index:1;transform:translateX(-50%);padding:0;border:0;background:none;cursor:pointer;box-shadow:0 8px 18px -10px rgba(0,0,0,.55)}
 .sw-poster img{display:block;width:100%;height:100%;object-fit:cover;border-radius:2px}
 .sw-corner{position:absolute;top:26%;z-index:2;transform:translateX(-50%);writing-mode:vertical-rl;padding:8px 3px;border-radius:4px;background:rgba(15,28,58,.72);color:#fff;font-size:12px;font-weight:800;letter-spacing:2px;pointer-events:none}
 .sw-nav{position:absolute;top:50%;z-index:5;width:48px;height:48px;margin-top:-24px;border:0;border-radius:50%;background:rgba(255,255,255,.94);color:#0F1C3A;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 8px 20px -8px rgba(15,28,58,.5);transition:opacity .25s,transform .2s}
@@ -401,6 +415,7 @@ const CSS = `
 .sw-x{position:absolute;right:8px;top:8px;z-index:1;width:32px;height:32px;border:0;border-radius:50%;background:rgba(255,255,255,.92);font-size:20px;line-height:1;cursor:pointer;color:#0F1C3A;box-shadow:0 2px 8px rgba(0,0,0,.15)}
 .sw-dim{display:none}
 @media (max-width:767px){
+  .sw-poster{transform:translateX(-50%) scale(1.3)}
   .sw{padding:24px 0 32px}
   .sw-in{padding:0 20px}
   .sw-h1{font-size:clamp(30px,9vw,40px)}

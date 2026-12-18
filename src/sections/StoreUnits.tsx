@@ -35,7 +35,7 @@ const ROOMS: Room[] = [
   { id: '128', size: '10', uses: ['food'], useTitle: '쌀국수', useText: '쌀국수 등 한 그릇 식사', area: '전용 16.50평 · 계약 34.10평', rent: '보증금 5,000만 · 월 270만 (부가세 별도) · 조정 협의 가능', sale: '분양가 7억 290만 원', tenant: '임차인 모집 중', point: '외부 노출 · 주차장 인접 · 전면 6m',
     why: ['밖에서 바로 보이고 주차장 입구와 가까워 차로 오는 손님도 들르기 쉬워요.', '베이커리 자리와 닭한상 사이라 두 매장 손님이 앞을 지나가요.', '16평대 실속형이라 회전이 빠른 한 그릇 메뉴에 맞아요.'] },
   { id: '129', size: '10', uses: ['food'], rentOK: false, rentTag: 'done', saleTag: 'income', useTitle: '닭한상 (임차 완료)', useText: '닭한상 · 삼계탕·닭볶음탕·닭개장', area: '전용 18.47평 · 계약 38.18평', rent: '임차 완료 (닭한상)', sale: '분양가 7억 8,810만 원 · 현재 임대 보증금 5,000만 / 월 300만 (부가세 별도)', tenant: '닭한상 임차 확정 · 인테리어 시작', point: '외부 노출 · 주차장 인접 · 전면 5.9m',
-    why: ['닭한상이 잔금을 마치고 인테리어를 시작했어요.', '분양받으면 첫날부터 임대료가 나오는 수익형 호실이에요.'] },
+    why: ['닭한상이 인테리어를 마치고 12월 21일(월) 오픈해요.', '분양받으면 첫날부터 임대료가 나오는 수익형 호실이에요.'] },
   { id: '117', size: '10', uses: ['edu', 'service', 'office'], useTitle: '1:1 필라테스', useText: '1:1 필라테스 등 예약제 소형 업종', area: '전용 15.99평 · 계약 33.05평', rent: '보증금 3,000만 · 월 170만 (부가세 별도) · 조정 협의 가능', sale: '분양가 4억 5,440만 원', tenant: '임차인 모집 중', point: '병원 통행로 변 · 101동 첫 호실',
     why: ['병원 통행로에서 단지로 들어서는 첫 호실이라 병원 직원과 외래 손님이 오가요.', '15평대 소형이라 1:1 필라테스처럼 예약제로 운영하는 업종의 고정비 부담이 작아요.'] },
   { id: '132', size: '10', uses: ['service', 'edu', 'office'], useTitle: '1인 미용실 · 미술 교습소', useText: '1인 미용실, 미술·공방 교습소 등 예약제 소형 업종', area: '전용 13.34평 · 계약 27.57평', rent: '보증금 3,000만 · 월 140만 (부가세 별도) · 조정 협의 가능', sale: '분양가 3억 8,340만 원', tenant: '임차인 모집 중', point: '중앙 광장 인접 · 소형 호실',
@@ -62,20 +62,22 @@ const CARD_IMG: Record<string, [string, string]> = {
 
 // 상세 사진 칸 (호실별 실사진이 생기면 ROOM_PHOTOS['118'] = [...] 형태로 추가)
 type Slot = { cap: string; src?: string };
+// 출입문 배너(가로로 긴 그림)는 잘리지 않게 통째로 보여 줌
+const isBanner = (src?: string) => !!src && src.startsWith('/walk/banner-');
 const ROOM_PHOTOS: Record<string, Slot[]> = {
   '117': [{ cap: '밖에서 본 전면', src: '/photos/rooms/117-1.jpg' }, { cap: '인테리어 콘셉트 예시 · AI 생성', src: '/photos/rooms/117-concept.jpg' }],
-  '118': [{ cap: '밖에서 본 전면', src: '/photos/rooms/118-1-1.jpg' }, { cap: '내부 · 안쪽에서 본 입구', src: '/photos/rooms/118-2-1.jpg' }, { cap: '내부 · 창 쪽', src: '/photos/rooms/118-2-2.jpg' }, { cap: '옆에서 본 전면', src: '/photos/rooms/118-1-2.jpg' }],
+  '118': [{ cap: '출입문 배너 · 음식점 입점 환영', src: '/walk/banner-118.jpg' }, { cap: '밖에서 본 전면', src: '/photos/rooms/118-1-1.jpg' }, { cap: '내부 · 안쪽에서 본 입구', src: '/photos/rooms/118-2-1.jpg' }, { cap: '내부 · 창 쪽', src: '/photos/rooms/118-2-2.jpg' }, { cap: '옆에서 본 전면', src: '/photos/rooms/118-1-2.jpg' }],
   '119': [{ cap: '밖에서 본 전면', src: '/photos/rooms/119-1.jpg' }],
   '120': [{ cap: '밖에서 본 전면', src: '/photos/rooms/120-1.jpg' }],
   '122': [{ cap: '외부 · 정문 앞 코너', src: '/photos/rooms/122-ext1.jpg' }, { cap: '외부 · 거리 쪽', src: '/photos/rooms/122-ext2.jpg' }, { cap: '내부 · 현재 분양홍보관 (계약 시 즉시 인도)', src: '/photos/rooms/122-in1.jpg' }, { cap: '내부 · 창 쪽', src: '/photos/rooms/122-in2.jpg' }],
   '126': [{ cap: '밖에서 본 전면', src: '/photos/rooms/126-1.jpg' }, { cap: '내부', src: '/photos/rooms/126-2.jpg' }],
-  '127': [{ cap: '파리바게뜨 임차인 모집', src: '/photos/rooms/127-0-logo.jpg' }, { cap: '밖에서 본 전면', src: '/photos/rooms/127-1.jpg' }, { cap: '내부 · 안쪽에서 본 입구', src: '/photos/rooms/127-2-2.jpg' }, { cap: '내부 · 안쪽 벽', src: '/photos/rooms/127-2-1.jpg' }, { cap: '내부 · 천장 설비', src: '/photos/rooms/127-2-3.jpg' }],
+  '127': [{ cap: '출입문 배너 · 파리바게뜨 입점 환영', src: '/walk/banner-127.jpg' }, { cap: '밖에서 본 전면', src: '/photos/rooms/127-1.jpg' }, { cap: '내부 · 안쪽에서 본 입구', src: '/photos/rooms/127-2-2.jpg' }, { cap: '내부 · 안쪽 벽', src: '/photos/rooms/127-2-1.jpg' }, { cap: '내부 · 천장 설비', src: '/photos/rooms/127-2-3.jpg' }],
   '128': [{ cap: '밖에서 본 전면', src: '/photos/rooms/128-1.jpg' }, { cap: '내부', src: '/photos/rooms/128-2.jpg' }],
-  '129': [{ cap: '밖에서 본 전면', src: '/photos/rooms/129-1-2.jpg' }, { cap: '내부 · 닭한상 인테리어 공사 중', src: '/photos/rooms/129-3-1.jpg' }, { cap: '내부 · 창가 좌석 자리', src: '/photos/rooms/129-3-2.jpg' }, { cap: '내부 · 주방 후드 설치', src: '/photos/rooms/129-3-3.jpg' }, { cap: '102동 코너 전경', src: '/photos/rooms/129-1-1.jpg' }],
+  '129': [{ cap: '밖에서 본 전면', src: '/photos/rooms/129-1-2.jpg' }, { cap: '내부 · 닭한상 오픈 준비 중', src: '/photos/rooms/129-3-1.jpg' }, { cap: '내부 · 창가 좌석 자리', src: '/photos/rooms/129-3-2.jpg' }, { cap: '내부 · 주방 후드 설치', src: '/photos/rooms/129-3-3.jpg' }, { cap: '102동 코너 전경', src: '/photos/rooms/129-1-1.jpg' }],
   '132': [{ cap: '밖에서 본 전면', src: '/photos/rooms/132-1.jpg' }],
-  '136': [{ cap: '밖에서 본 전면', src: '/photos/rooms/136-1.jpg' }],
-  '137': [{ cap: '밖에서 본 전면', src: '/photos/rooms/137-1.jpg' }, { cap: '내부', src: '/photos/rooms/137-2-1.jpg' }, { cap: '입구에서 본 내부', src: '/photos/rooms/137-2-2.jpg' }, { cap: '내부 · 창 쪽 기둥', src: '/photos/rooms/137-2-3.jpg' }],
-  '139': [{ cap: '내부 · 코너 양면 유리', src: '/photos/rooms/139-2-1.jpg' }, { cap: '내부 · 출입문 쪽', src: '/photos/rooms/139-2-2.jpg' }, { cap: '내부 · 안쪽', src: '/photos/rooms/139-2-3.jpg' }, { cap: '가게 앞 보행로', src: '/photos/rooms/139-1.jpg' }],
+  '136': [{ cap: '출입문 배너 · 동물병원 개원 환영', src: '/walk/banner-136.jpg' }, { cap: '밖에서 본 전면', src: '/photos/rooms/136-1.jpg' }],
+  '137': [{ cap: '출입문 배너 · 애견미용실 입점 환영', src: '/walk/banner-137.jpg' }, { cap: '밖에서 본 전면', src: '/photos/rooms/137-1.jpg' }, { cap: '내부', src: '/photos/rooms/137-2-1.jpg' }, { cap: '입구에서 본 내부', src: '/photos/rooms/137-2-2.jpg' }, { cap: '내부 · 창 쪽 기둥', src: '/photos/rooms/137-2-3.jpg' }],
+  '139': [{ cap: '출입문 배너 · 주점 입점 환영', src: '/walk/banner-139.jpg' }, { cap: '내부 · 코너 양면 유리', src: '/photos/rooms/139-2-1.jpg' }, { cap: '내부 · 출입문 쪽', src: '/photos/rooms/139-2-2.jpg' }, { cap: '내부 · 안쪽', src: '/photos/rooms/139-2-3.jpg' }, { cap: '가게 앞 보행로', src: '/photos/rooms/139-1.jpg' }],
 };
 const DEFAULT_SLOTS: Slot[] = [
   { cap: '빈 호실 내부' },
@@ -603,7 +605,7 @@ export default function StoreUnits() {
           <div className="flex min-w-0 flex-col gap-[10px]">
             <div role="group" aria-roledescription="사진 슬라이드" aria-label={`${roomName(cur)} 사진`} className="su-ph relative aspect-[16/11] overflow-hidden rounded-[6px]">
               {shot.src ? (
-                <img src={shot.src} alt={`${cur.id}호 ${shot.cap}`} className="absolute inset-0 h-full w-full object-cover" />
+                <img src={shot.src} alt={`${cur.id}호 ${shot.cap}`} className={`absolute inset-0 h-full w-full ${isBanner(shot.src) ? 'object-contain bg-[#F6F4EF] p-[4%]' : 'object-cover'}`} />
               ) : (
                 <span className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-center text-[#71717A]">
                   <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>
@@ -611,7 +613,7 @@ export default function StoreUnits() {
                 </span>
               )}
               <span className="absolute bottom-[14px] left-[14px] rounded-[6px] bg-[rgba(28,28,30,0.78)] px-3 py-[6px] text-[13px] font-bold text-white">{shot.cap}</span>
-              {cur.id === '127' && shot.src !== '/photos/rooms/127-0-logo.jpg' && <img src="/photos/brand/paris-baguette.jpg" alt="파리바게뜨" className="absolute top-[14px] left-[14px] h-[48px] w-[48px] rounded-full object-cover sm:h-[60px] sm:w-[60px]" style={{ boxShadow: '0 0 0 2px #fff, 0 6px 14px -6px rgba(15,28,58,.5)' }} />}
+              {cur.id === '127' && !isBanner(shot.src) && <img src="/photos/brand/paris-baguette.jpg" alt="파리바게뜨" className="absolute top-[14px] left-[14px] h-[48px] w-[48px] rounded-full object-cover sm:h-[60px] sm:w-[60px]" style={{ boxShadow: '0 0 0 2px #fff, 0 6px 14px -6px rgba(15,28,58,.5)' }} />}
               {slots.length > 1 && <span className="absolute top-[14px] right-[14px] rounded-[6px] bg-white/90 px-[10px] py-1 text-[12px] font-bold text-[#3F3F46]">{pi + 1} / {slots.length}</span>}
               {slots.length > 1 && ([['이전 사진', -1, 'left-3', 'M15 18l-6-6 6-6'], ['다음 사진', 1, 'right-3', 'M9 18l6-6-6-6']] as [string, number, string, string][]).map(([lb, dir, side, d]) => (
                 <button key={lb} type="button" aria-label={lb} onClick={() => setPh((pi + dir + slots.length) % slots.length)}
@@ -625,7 +627,7 @@ export default function StoreUnits() {
                 <button key={k} type="button" aria-pressed={k === pi} aria-label={t.cap} onClick={() => setPh(k)}
                   className={`relative aspect-[4/3] cursor-pointer overflow-hidden rounded-[6px] p-0 ${t.src ? 'bg-[#D6D3D1]' : 'su-ph'}`}
                   style={{ border: k === pi ? '2px solid #1C1C1E' : '2px solid transparent', opacity: k === pi ? 1 : 0.8 }}>
-                  {t.src && <img src={t.src} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />}
+                  {t.src && <img src={t.src} alt="" loading="lazy" className={`absolute inset-0 h-full w-full ${isBanner(t.src) ? 'object-contain bg-[#F6F4EF]' : 'object-cover'}`} />}
                   <span className="absolute right-0 bottom-0 left-0 overflow-hidden bg-white/90 px-[6px] py-1 text-center text-[11px] font-bold text-ellipsis whitespace-nowrap text-[#3F3F46]">{t.cap}</span>
                 </button>
               ))}
