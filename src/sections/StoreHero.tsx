@@ -26,12 +26,12 @@ const SPRITES: Record<Who, Sprite> = {"nurse":{"walk":{"n":31,"cols":12,"rows":3
 type Plan = { who: Who; dir: 1 | -1; x0: number; far: boolean; stops: { x: number; say: string }[]; pass: { from: number; to: number; say: string }[] };
 // 맨 위(간호사)를 화면이 따라갑니다. 어머니와 딸은 같은 그림으로 두 번 나옵니다 (본죽 앞 / 장호덕 앞). 강아지 부부는 137호 앞.
 const PLAN: Plan[] = [
-  { who: 'nurse', dir: 1, x0: -160, far: false, stops: [{ x: 158, say: '따뜻한 아메리카노☕️' }], pass: [{ from: 466, to: 686, say: '겨울엔 라떼 한잔🤎' }, { from: 1806, to: 2156, say: '🗽여기 파바 생기면 매일 올 텐데 🥖' }, { from: 2688, to: 3038, say: '🍗 닭한상 12월 21일 오픈이래!' }, { from: 5585, to: 5885, say: '맥주 한 잔 생각나네🍺' }, { from: 6570, to: 6853, say: 'CU 들렀다가 한 잔 하러 가자🍻' }] },
+  { who: 'nurse', dir: 1, x0: -160, far: false, stops: [{ x: 158, say: '따뜻한 아메리카노☕️' }, { x: 5960, say: '' }, { x: 5970, say: '' }], pass: [{ from: 466, to: 686, say: '겨울엔 라떼 한잔🤎' }, { from: 1806, to: 2156, say: '🗽여기 파바 생기면 매일 올 텐데 🥖' }, { from: 2688, to: 3038, say: '🍗 닭한상 12월 21일 오픈이래!' }, { from: 6570, to: 6853, say: 'CU 들렀다가 한 잔 하러 가자🍻' }] },
   { who: 'md', dir: -1, x0: 1835, far: true, stops: [{ x: 949, say: '🥣 죽은 역시 본죽이지' }], pass: [{ from: 949, to: 1231, say: '🥣 죽은 역시 본죽이지' }] }, // 125호 오른쪽 끝부터 말풍선
   // 거리 사진 오른쪽 바깥에서 출발해, 간호사가 장호덕 근처에 올 때 맞춰 장호덕 앞에서 멈춤
   { who: 'md', dir: -1, x0: 7932, far: true, stops: [{ x: 4658, say: '장호덕 새우김치만두 맛집이야🥟' }], pass: [{ from: 4658, to: 5529, say: '장호덕 새우김치만두 맛집이야🥟' }] }, // 135호부터 말풍선
-  // 강아지 데리고 가는 부부: 거리 오른쪽 바깥에서 출발해, 간호사가 136호 근처에 올 때 맞춰 137호 앞에서 멈춤
-  { who: 'couple', dir: -1, x0: 11815, far: true, stops: [{ x: 6299, say: '울 강아지 미용할 때 다 됐는데🐶' }], pass: [{ from: 6299, to: 6592, say: '울 강아지 미용할 때 다 됐는데🐶' }] }, // CU 앞부터 말풍선
+  // 강아지 데리고 가는 부부: 거리 오른쪽 바깥에서 출발해 137호 앞(애견미용)에서 멈추고, 136호 앞(동물병원)에서 한 번 더 멈춤
+  { who: 'couple', dir: -1, x0: 11525, far: true, stops: [{ x: 6250, say: '울 강아지 미용할 때 다 됐는데🐶' }, { x: 5900, say: '여기 동물병원 생기면 딱이다🏥' }], pass: [{ from: 6299, to: 6592, say: '울 강아지 미용할 때 다 됐는데🐶' }] }, // CU 앞부터 말풍선
 ];
 const LOOP_END = 7383;
 const BUBBLE_MS = 4200; // 말풍선이 보이는 시간 (멈춘 뒤·지나간 뒤 기준) // 간호사가 여기까지 가면 처음부터 다시
@@ -60,7 +60,8 @@ const CORNER_X = 6881;
 // 출입문에 건 임차인 모집 배너 (실물 190×60cm, 누르면 그 호실 상세로)
 // x: 출입문 가운데, floor: 그 문 바닥선, w: 문 폭에 맞춘 배너 폭 (거리 사진 픽셀)
 const BANNER_RATIO = 60 / 190;
-const BANNER_SCALE = 1.2; // 실물보다 조금 크게 (글씨가 읽히도록). 휴대폰은 CSS에서 한 번 더 키움
+const BANNER_SCALE = 1.6; // 실물보다 크게 (PC에서도 글씨가 읽히도록)
+const BANNER_CY = 230;    // 배너 가운데 높이: 출입문 윗유리 쪽 (사람 머리 위 말풍선과 겹치지 않게)
 const BANNERS = [
   { id: '127', src: `${BASE}banner-127.jpg`, x: 1946, floor: 560, w: 222, label: '127호 파리바게뜨 입점 환영 배너' },
   { id: '136', src: `${BASE}banner-136.jpg`, x: 5765, floor: 543, w: 236, label: '136호 동물병원 개원 환영 배너' },
@@ -132,10 +133,11 @@ export default function StoreHero() {
         o.dh = STREET.person * k * 1.04 * sc; o.dw = o.dh * o.c.w / o.c.h;
         Object.assign(o.el.style, { width: `${o.dw}px`, height: `${o.dh}px`, top: `${(STREET.ground - (o.p.far ? 10 : 0)) * k - o.dh}px`, zIndex: o.p.far ? '1' : '2' });
         o.el.classList.toggle('sw-far', o.p.far); // 뒤쪽 사람 말풍선은 조금 위로 (앞사람 말풍선과 겹치지 않게)
+        o.el.classList.toggle('sw-low', o.p.who === 'couple'); // 강아지 부부는 출입문 배너 앞에서 멈추므로 말풍선을 머리 가까이
         o.src = '';
       }
     };
-    const say = (o: W, text: string, now: number) => { o.bub.textContent = text; o.bub.classList.add('on'); o.hideAt = now + BUBBLE_MS; };
+    const say = (o: W, text: string, now: number) => { if (!text) return; o.bub.textContent = text; o.bub.classList.add('on'); o.hideAt = now + BUBBLE_MS; };
     const draw = (o: W) => {
       const s = o.mode === 'walk' ? o.c.walk : o.c.act, src = `${BASE}${o.id}-${o.mode}.webp`;
       if (o.src !== src) { o.el.style.backgroundImage = `url(${src})`; o.el.style.backgroundSize = `${o.dw * s.cols}px ${o.dh * s.rows}px`; o.src = src; }
@@ -152,7 +154,11 @@ export default function StoreHero() {
       if (prevRef.current) prevRef.current.disabled = cam <= 2;
       if (nextRef.current) nextRef.current.disabled = cam >= maxCam() - 2;
     };
-    const follow = (x: number) => clamp(x * k - scene.clientWidth * 0.4);
+    // 136·137호 앞에서는 화면이 천천히 따라가서, 강아지 부부가 두 번 멈추는 장면이 화면 안에 들어오게 함
+    const HOLD = { from: 5880, to: 6460, slow: 0.2 };
+    const camX = (x: number) => x <= HOLD.from ? x : x <= HOLD.to ? HOLD.from + (x - HOLD.from) * HOLD.slow
+      : HOLD.from + (HOLD.to - HOLD.from) * HOLD.slow + (x - HOLD.to) * ((LOOP_END - HOLD.from - (HOLD.to - HOLD.from) * HOLD.slow) / (LOOP_END - HOLD.to));
+    const follow = (x: number) => clamp(camX(x) * k - scene.clientWidth * 0.4);
     const camera = (x: number, now: number) => {
       if (manual >= 0 && now >= manualUntil) manual = -1;
       const want = manual >= 0 ? manual : follow(x);
@@ -280,7 +286,7 @@ export default function StoreHero() {
             return (
               <button key={bn.id} type="button" data-track="hero_shop" data-track-id={`${bn.id}호 배너`} className="sw-poster" aria-label={`${bn.label} 보기`}
                 onClick={() => { const r = SHOPS.find((x) => x.id === bn.id); if (r) pick(r); }}
-                style={{ left: `${(bn.x / STREET.w) * 100}%`, top: `${((bn.floor - 170 - h / 2) / STREET.h) * 100}%`, width: `${(w / STREET.w) * 100}%`, aspectRatio: '190 / 60' }}>
+                style={{ left: `${(bn.x / STREET.w) * 100}%`, top: `${((BANNER_CY - h / 2) / STREET.h) * 100}%`, width: `${(w / STREET.w) * 100}%`, aspectRatio: '190 / 60' }}>
                 <img src={bn.src} alt="" />
               </button>
             );
@@ -370,6 +376,7 @@ const CSS = `
 .sw-bub.on{opacity:1;transform:translate(-50%,0)}
 .sw-bub.on.sw-edge{opacity:0}
 .sw-far .sw-bub{margin-bottom:44px}
+.sw-far.sw-low .sw-bub{margin-bottom:6px}
 .sw-ai{position:absolute;right:16px;bottom:10px;z-index:4;font-size:11px;font-weight:700;color:#71717A;background:rgba(255,255,255,.85);padding:4px 8px;border-radius:6px}
 .sw-tag{position:absolute;top:11%;z-index:3;transform:translateX(-50%);border:0;border-radius:999px;background:rgba(15,28,58,.86);color:#fff;font-family:inherit;font-size:13px;font-weight:800;padding:7px 12px;cursor:pointer;white-space:nowrap;box-shadow:0 6px 16px -8px rgba(15,28,58,.6)}
 .sw-tag::after{content:" ›";opacity:.7}
@@ -415,7 +422,6 @@ const CSS = `
 .sw-x{position:absolute;right:8px;top:8px;z-index:1;width:32px;height:32px;border:0;border-radius:50%;background:rgba(255,255,255,.92);font-size:20px;line-height:1;cursor:pointer;color:#0F1C3A;box-shadow:0 2px 8px rgba(0,0,0,.15)}
 .sw-dim{display:none}
 @media (max-width:767px){
-  .sw-poster{transform:translateX(-50%) scale(1.3)}
   .sw{padding:24px 0 32px}
   .sw-in{padding:0 20px}
   .sw-h1{font-size:clamp(30px,9vw,40px)}
