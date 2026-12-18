@@ -209,8 +209,8 @@ export default function OfficetelTerms() {
           </div>
 
           <div className="ot-plan">
-            <div className="ot-map" style={{ aspectRatio: `${CROP.w} / ${CROP.h}` }}>
-              <img src={PLAN.src} alt="e편한세상 시티 고색 단지 배치도" loading="lazy"
+            <div className="ot-map" style={{ paddingBottom: `${(CROP.h / CROP.w) * 100}%` }}>
+              <img src={PLAN.src} alt="e편한세상 시티 고색 단지 배치도" decoding="async"
                 style={{ width: `${(PLAN.w / CROP.w) * 100}%`, left: `${(-CROP.x / CROP.w) * 100}%`, top: `${(-CROP.y / CROP.h) * 100}%` }} />
               {LINES.map((l) => {
                 const key = `${l.dong}-${l.line}`;
@@ -331,7 +331,7 @@ const CSS = `
 .ot-hint{margin:6px 0 0;font-size:15px;font-weight:600;color:#3F3F46}
 
 .ot-plan{display:flex;flex-direction:column;gap:10px;min-width:0}
-.ot-map{position:relative;width:100%;border-radius:6px;overflow:hidden;background:#1a1d24}
+.ot-map{position:relative;width:100%;height:0;border-radius:6px;overflow:hidden;background:#1a1d24}
 .ot-map img{position:absolute;max-width:none;height:auto;filter:saturate(.9) contrast(1.03)}
 .ot-dot{position:absolute;width:5.6%;aspect-ratio:1;min-width:18px;transform:translate(-50%,-50%);border-radius:50%;border:0;padding:0;background:transparent;pointer-events:none}
 .ot-dot.on{pointer-events:auto;cursor:pointer;background:rgba(255,103,29,.35);box-shadow:0 0 0 2px #FF671D,0 0 14px 4px rgba(255,170,90,.9);animation:otGlow 1.4s ease-in-out infinite}
